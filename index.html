@@ -4,36 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="zJvW9ofTq0VeNR20k9P96hkZHHM_pHQgmHOAanP6vyU" />
-<title>KURT — Kognitif Uyum ve Reaksiyon Terminali</title>
+<title>KURT AI — Kognitif Uyum ve Reaksiyon Terminali</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="themes.css">
 </head>
 <body>
 <div id="ambient-bg" aria-hidden="true"></div>
 <div id="lang-modal" class="modal-backdrop">
 <div class="modal-card">
-<h2>KURT — Dil Seçimi</h2>
-<p>Çalışmak istediğiniz dili seçin. Sohbet sırasında "İngilizce konuş" veya "Almanca geç" gibi komutlarla dili anında değiştirebilirsiniz.</p>
+<div class="modal-brand-row">
+<canvas id="kurt-logo-modal" width="52" height="52"></canvas>
+<div>
+<h2>KURT AI — Dil Seçimi</h2>
+<p>Çalışmak istediğiniz dili seçin. Sohbet sırasında "İngilizce konuş" veya "Japonca geç" diyebilirsiniz.</p>
+</div>
+</div>
 <select id="lang-select">
-<option value="tr">Türkçe</option>
-<option value="en">English</option>
-<option value="de">Deutsch</option>
-<option value="fr">Français</option>
-<option value="es">Español</option>
-<option value="ar">العربية</option>
-<option value="ru">Русский</option>
-<option value="ja">日本語</option>
-<option value="zh">中文</option>
-<option value="ko">한국어</option>
-<option value="it">Italiano</option>
-<option value="pt">Português</option>
-<option value="az">Azərbaycan</option>
+<option value="tr">Türkçe (TR)</option>
+<option value="en">English (EN)</option>
+<option value="de">Deutsch (DE)</option>
+<option value="fr">Français (FR)</option>
+<option value="es">Español (ES)</option>
+<option value="ar">العربية (AR)</option>
+<option value="ru">Русский (RU)</option>
+<option value="ja">日本語 (JA)</option>
+<option value="zh">中文 (ZH)</option>
+<option value="ko">한국어 (KO)</option>
+<option value="it">Italiano (IT)</option>
+<option value="pt">Português (PT)</option>
+<option value="az">Azərbaycan (AZ)</option>
 </select>
 <button id="lang-confirm-btn" class="btn-primary">Devam Et</button>
 </div>
 </div>
 <div id="auth-modal" class="modal-backdrop hidden">
 <div class="modal-card">
-<h2>KURT Hesap Erişimi</h2>
+<h2>KURT AI Oturum Girişi</h2>
+<p>E-posta veya sosyal hesap ile oturum açın ya da hızlı oturum ile devam edin.</p>
 <input type="email" id="auth-email-input" placeholder="E-posta adresiniz">
 <input type="password" id="auth-pass-input" placeholder="Şifre (isteğe bağlı)">
 <button id="email-login-btn" class="btn-primary">E-posta ile Giriş</button>
@@ -49,30 +56,40 @@
 <div class="app-shell">
 <aside class="sidebar">
 <div class="brand-box">
-<span class="brand-mark">KURT</span>
+<div class="brand-header-flex">
+<canvas id="kurt-logo-sidebar" width="44" height="44"></canvas>
+<div>
+<span class="brand-mark">KURT AI</span>
 <span class="brand-sub">Kognitif Uyum &amp; Reaksiyon Terminali</span>
+</div>
+</div>
+<span id="tier-indicator-pill" class="tier-pill">Katman: Standart (2x)</span>
 </div>
 <div class="controls-stack">
 <button id="temp-chat-btn" class="btn-secondary">Geçici Sohbet: Kapalı</button>
 <button id="voice-listen-btn" class="btn-secondary">Sesli Dinleme: Kapalı</button>
 <button id="voice-speak-btn" class="btn-secondary">Sesli Yanıt: Açık</button>
 <button id="screen-share-btn" class="btn-secondary">Ekran Paylaş</button>
+<button id="toggle-media-studio-btn" class="btn-secondary">Görsel &amp; Video Stüdyo</button>
+<button id="toggle-connectors-studio-btn" class="btn-secondary">Bağlayıcılar Merkezi</button>
 <button id="open-auth-btn" class="btn-ghost">Hesap / Giriş</button>
 </div>
 <div class="panel-section">
-<h3>Bağlayıcılar</h3>
+<h3>Bağlayıcı Anahtarları</h3>
 <div id="connectors-list" class="connector-list">
-<label><input type="checkbox" class="conn-toggle" data-conn="clock"> Saat &amp; Zamanlayıcı</label>
+<label><input type="checkbox" class="conn-toggle" data-conn="clock"> Saat</label>
 <label><input type="checkbox" class="conn-toggle" data-conn="calendar"> Takvim</label>
-<label><input type="checkbox" class="conn-toggle" data-conn="sheets"> E-Tablolar</label>
-<label><input type="checkbox" class="conn-toggle" data-conn="notes"> Notlar &amp; Görevler</label>
+<label><input type="checkbox" class="conn-toggle" data-conn="sheets"> E-Tablo</label>
+<label><input type="checkbox" class="conn-toggle" data-conn="notes"> Notlar</label>
 </div>
 <button id="open-sheet-btn" class="btn-secondary">E-Tablo Oluştur</button>
 </div>
 <div id="owner-secret-panel" class="panel-section hidden">
-<h3>Çekirdek Kontrol</h3>
-<label><input type="checkbox" id="turbo-mode-toggle" checked> Maksimum Hız &amp; Derin Analiz</label>
-<label><input type="checkbox" id="deep-web-toggle" checked> Çoklu Kaynak Tarama</label>
+<h3>Çekirdek Kontrol (4x VIP)</h3>
+<label><input type="checkbox" id="turbo-mode-toggle" checked> 4x Hız ve Derin Akıl Yürütme</label>
+<label><input type="checkbox" id="analog-engine-toggle" checked> Benzer Soru Çözüm Motoru</label>
+<label><input type="checkbox" id="multi-site-toggle" checked> Çoklu Kaynak Araştırma</label>
+<button id="run-diagnostic-btn" class="btn-secondary">4x Çekirdek Tanı</button>
 <div class="owner-add-row">
 <input type="email" id="new-owner-email" placeholder="Yeni yetkili e-posta">
 <button id="add-owner-btn" class="btn-primary">Ekle</button>
@@ -90,19 +107,60 @@
 </div>
 <div class="topbar-actions">
 <label class="btn-secondary file-label">
-Medya Yükle (Sınırsız)
+Foto / Video Yükle (Sınırsız)
 <input type="file" id="unlimited-media-input" accept="image/*,video/*" multiple hidden>
 </label>
 <button id="toggle-test-builder-btn" class="btn-secondary">Test Modülü</button>
-<button id="clear-chat-btn" class="btn-ghost">Ekranı Temizle</button>
+<button id="clear-chat-btn" class="btn-ghost">Temizle</button>
 </div>
 </header>
 <video id="screen-preview" class="screen-preview hidden" autoplay muted playsinline></video>
 <section id="media-tray" class="media-tray hidden"></section>
+<section id="media-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>KURT AI Görsel ve Video Oluşturucu</h3>
+<input type="text" id="media-prompt-input" placeholder="Sahne, kavram veya görsel açıklaması">
+<div class="options-inputs">
+<select id="media-style-select">
+<option value="wolf-crest">KURT AI Amblem &amp; Geometrik Sahne</option>
+<option value="aurora">Göz Yormayan Dalga &amp; Işık Akışı</option>
+<option value="diagram">Analiz &amp; Mantık Diyagramı</option>
+</select>
+<select id="media-duration-select">
+<option value="3">Video Süresi: 3 sn</option>
+<option value="6">Video Süresi: 6 sn</option>
+<option value="10">Video Süresi: 10 sn</option>
+</select>
+</div>
+<div class="test-btn-row">
+<button id="generate-image-btn" class="btn-primary">Görsel Oluştur</button>
+<button id="generate-video-btn" class="btn-secondary">Video Oluştur</button>
+<button id="close-media-studio-btn" class="btn-ghost">Kapat</button>
+</div>
+<canvas id="kurt-gen-canvas" width="680" height="280" class="gen-canvas hidden"></canvas>
+<video id="kurt-gen-video" controls class="gen-canvas hidden"></video>
+</div>
+</section>
+<section id="connectors-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>KURT AI Bağlayıcılar ve Planlama Merkezi</h3>
+<div class="options-inputs">
+<input type="date" id="cal-date-input">
+<input type="text" id="cal-event-input" placeholder="Takvim etkinliği veya hedef">
+</div>
+<div class="test-btn-row">
+<button id="add-cal-event-btn" class="btn-primary">Takvime Ekle</button>
+<button id="close-connectors-studio-btn" class="btn-ghost">Kapat</button>
+</div>
+<ul id="cal-events-list" class="mini-list"></ul>
+<textarea id="quick-notes-area" rows="3" placeholder="Notlarınız ve görevleriniz..."></textarea>
+<button id="save-notes-btn" class="btn-secondary">Notları Kaydet</button>
+</div>
+</section>
 <section id="sheet-studio" class="test-studio hidden">
 <div class="test-creator">
-<h3>KURT E-Tablo Oluşturucu</h3>
-<input type="text" id="sheet-title-input" placeholder="Tablo adı (örn: Çalışma Planı)">
+<h3>KURT AI E-Tablo Oluşturucu</h3>
+<input type="text" id="sheet-title-input" placeholder="Tablo adı">
 <div class="test-btn-row">
 <button id="add-sheet-row-btn" class="btn-secondary">Satır Ekle</button>
 <button id="add-sheet-col-btn" class="btn-secondary">Sütun Ekle</button>
@@ -113,16 +171,16 @@ Medya Yükle (Sınırsız)
 <table id="kurt-sheet-table">
 <thead>
 <tr>
-<th contenteditable="true">Başlık 1</th>
-<th contenteditable="true">Başlık 2</th>
-<th contenteditable="true">Başlık 3</th>
+<th contenteditable="true">Alan</th>
+<th contenteditable="true">Açıklama</th>
+<th contenteditable="true">Durum</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td contenteditable="true">Veri 1</td>
-<td contenteditable="true">Veri 2</td>
-<td contenteditable="true">Veri 3</td>
+<td contenteditable="true">KURT AI</td>
+<td contenteditable="true">Modüler Çekirdek</td>
+<td contenteditable="true">Aktif</td>
 </tr>
 </tbody>
 </table>
@@ -146,7 +204,7 @@ Medya Yükle (Sınırsız)
 <option value="C">Doğru: C</option>
 <option value="D">Doğru: D</option>
 </select>
-<textarea id="logic-explain-input" placeholder="Adım adım sade çözüm mantığı"></textarea>
+<textarea id="logic-explain-input" placeholder="Sade çözüm mantığı"></textarea>
 <div class="test-btn-row">
 <button id="add-question-btn" class="btn-secondary">Soru Ekle</button>
 <button id="save-test-btn" class="btn-primary">Testi Kaydet</button>
@@ -158,361 +216,21 @@ Medya Yükle (Sınırsız)
 </section>
 <section id="chat-feed" class="chat-feed"></section>
 <form id="prompt-form" class="composer">
-<textarea id="prompt-input" rows="2" placeholder="KURT'a yazın, araştırma isteyin, soru sorun veya dil değiştirme komutu verin..."></textarea>
+<textarea id="prompt-input" rows="2" placeholder="Soru sorun, benzer soruyla çözüm isteyin, site araştırması yaptırın veya dil değiştirin..."></textarea>
 <button type="submit" class="btn-primary">Gönder</button>
 </form>
 </main>
 </div>
+<script src="brand.js"></script>
 <script src="auth.js"></script>
-<script src="voice.js"></script>
+<script src="memory.js"></script>
+<script src="brain.js"></script>
 <script src="research.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-const langModal = document.getElementById("lang-modal");
-const authModal = document.getElementById("auth-modal");
-const langSelect = document.getElementById("lang-select");
-const langConfirmBtn = document.getElementById("lang-confirm-btn");
-const emailLoginBtn = document.getElementById("email-login-btn");
-const guestContinueBtn = document.getElementById("guest-continue-btn");
-const openAuthBtn = document.getElementById("open-auth-btn");
-const chatFeed = document.getElementById("chat-feed");
-const promptForm = document.getElementById("prompt-form");
-const promptInput = document.getElementById("prompt-input");
-const tempChatBtn = document.getElementById("temp-chat-btn");
-const mediaInput = document.getElementById("unlimited-media-input");
-const mediaTray = document.getElementById("media-tray");
-const toggleTestBuilderBtn = document.getElementById("toggle-test-builder-btn");
-const testStudio = document.getElementById("test-studio");
-const addQuestionBtn = document.getElementById("add-question-btn");
-const saveTestBtn = document.getElementById("save-test-btn");
-const openTestBtn = document.getElementById("open-test-btn");
-const testRunner = document.getElementById("test-runner");
-const testResult = document.getElementById("test-result");
-const addOwnerBtn = document.getElementById("add-owner-btn");
-const clearChatBtn = document.getElementById("clear-chat-btn");
-const openSheetBtn = document.getElementById("open-sheet-btn");
-const closeSheetBtn = document.getElementById("close-sheet-btn");
-const sheetStudio = document.getElementById("sheet-studio");
-const addSheetRowBtn = document.getElementById("add-sheet-row-btn");
-const addSheetColBtn = document.getElementById("add-sheet-col-btn");
-const exportCsvBtn = document.getElementById("export-csv-btn");
-let isTempChat = false;
-let currentLang = "tr";
-let draftQuestions = [];
-let savedTest = null;
-let userAnswers = {};
-let uploadedChunks = [];
-function appendMsg(role, text) {
-const div = document.createElement("div");
-div.className = "msg msg-" + role;
-div.textContent = text;
-chatFeed.appendChild(div);
-chatFeed.scrollTop = chatFeed.scrollHeight;
-if (!isTempChat && window.KurtAuth) {
-window.KurtAuth.saveMemoryItem(role, text);
-}
-if (role === "kurt" && window.KurtVoice) {
-window.KurtVoice.speak(text, currentLang);
-}
-}
-window.KurtAppendMsg = appendMsg;
-function detectLanguageSwitch(text) {
-const lower = text.toLowerCase();
-const map = {
-"ingilizce": "en",
-"english": "en",
-"almanca": "de",
-"deutsch": "de",
-"fransızca": "fr",
-"francais": "fr",
-"ispanyolca": "es",
-"espanol": "es",
-"arapça": "ar",
-"rusça": "ru",
-"japonca": "ja",
-"çince": "zh",
-"korece": "ko",
-"italyanca": "it",
-"portekizce": "pt",
-"azerbaycanca": "az",
-"türkçe": "tr",
-"turkce": "tr"
-};
-for (const key in map) {
-if (lower.includes(key) && (lower.includes("dil") || lower.includes("konuş") || lower.includes("geç") || lower.includes("speak"))) {
-currentLang = map[key];
-document.getElementById("active-lang-badge").textContent = "Dil: " + currentLang.toUpperCase();
-return true;
-}
-}
-return false;
-}
-async function handlePromptSubmit(val) {
-appendMsg("user", val);
-detectLanguageSwitch(val);
-const q = val.toLowerCase();
-if (q.includes("kim kurdu") || q.includes("kurucun") || q.includes("kim yaptı") || q.includes("who made") || q.includes("who created")) {
-appendMsg("kurt", "Beni ENES KURT kurdu ve geliştirdi. Enes Kurt; hızlı üreten, olimpiyat disiplinine sahip, mühendislik ve yazılım mimarisine odaklanan vizyoner bir geliştiricidir.");
-return;
-}
-const isVip = window.KurtAuth && window.KurtAuth.isOwnerSession();
-const recalled = window.KurtAuth ? window.KurtAuth.recallRelevant(val) : "";
-const connContext = window.KurtResearch ? window.KurtResearch.getActiveConnectorSummary() : "";
-let researchOutput = "";
-if (window.KurtResearch) {
-researchOutput = await window.KurtResearch.investigateQuery(val, isVip);
-}
-const headerTag = isVip ? "[VIP Çekirdek • Maksimum Hız] " : "";
-const memLine = recalled ? "\nHatırlanan Bağlam: " + recalled : "";
-const connLine = connContext ? "\nAktif Bağlayıcı Verisi: " + connContext : "";
-const reply = headerTag + "KURT (" + currentLang.toUpperCase() + ") Analizi:\n\n" + researchOutput + memLine + connLine;
-appendMsg("kurt", reply);
-}
-window.KurtHandleVoiceInput = function(spokenText) {
-if (!spokenText) {
-return;
-}
-handlePromptSubmit(spokenText);
-};
-langConfirmBtn.addEventListener("click", function() {
-currentLang = langSelect.value;
-document.getElementById("active-lang-badge").textContent = "Dil: " + currentLang.toUpperCase();
-langModal.classList.add("hidden");
-authModal.classList.remove("hidden");
-});
-emailLoginBtn.addEventListener("click", function() {
-const emailVal = document.getElementById("auth-email-input").value.trim();
-if (!emailVal) {
-return;
-}
-window.KurtAuth.loginWithEmail(emailVal);
-authModal.classList.add("hidden");
-appendMsg("system", "KURT oturumu başarıyla başlatıldı.");
-});
-document.querySelectorAll(".social-login-btn").forEach(function(btn) {
-btn.addEventListener("click", function() {
-const provider = btn.getAttribute("data-provider");
-window.KurtAuth.loginSocial(provider);
-authModal.classList.add("hidden");
-appendMsg("system", provider + " hesabı ile oturum açıldı.");
-});
-});
-guestContinueBtn.addEventListener("click", function() {
-window.KurtAuth.loginGuest();
-authModal.classList.add("hidden");
-appendMsg("system", "Hızlı oturum başlatıldı.");
-});
-openAuthBtn.addEventListener("click", function() {
-authModal.classList.remove("hidden");
-});
-tempChatBtn.addEventListener("click", function() {
-isTempChat = !isTempChat;
-tempChatBtn.textContent = isTempChat ? "Geçici Sohbet: Açık" : "Geçici Sohbet: Kapalı";
-});
-clearChatBtn.addEventListener("click", function() {
-chatFeed.innerHTML = "";
-});
-promptForm.addEventListener("submit", function(e) {
-e.preventDefault();
-const val = promptInput.value.trim();
-if (!val) {
-return;
-}
-promptInput.value = "";
-handlePromptSubmit(val);
-});
-mediaInput.addEventListener("change", function(e) {
-const files = Array.from(e.target.files || []);
-if (!files.length) {
-return;
-}
-mediaTray.classList.remove("hidden");
-files.forEach(function(file) {
-const chunkSize = 1048576;
-let offset = 0;
-let partIndex = 0;
-const reader = new FileReader();
-reader.onload = function(evt) {
-uploadedChunks.push({
-name: file.name,
-type: file.type,
-part: partIndex,
-bytes: evt.target.result.byteLength
-});
-partIndex += 1;
-offset += chunkSize;
-if (offset < file.size) {
-readNextSlice();
-} else {
-const tag = document.createElement("span");
-tag.className = "media-chip";
-tag.textContent = file.name + " (" + partIndex + " parça)";
-mediaTray.appendChild(tag);
-}
-};
-function readNextSlice() {
-const slice = file.slice(offset, offset + chunkSize);
-reader.readAsArrayBuffer(slice);
-}
-readNextSlice();
-});
-});
-toggleTestBuilderBtn.addEventListener("click", function() {
-testStudio.classList.toggle("hidden");
-});
-addQuestionBtn.addEventListener("click", function() {
-const qText = document.getElementById("question-text-input").value.trim();
-const a = document.getElementById("opt-a").value.trim();
-const b = document.getElementById("opt-b").value.trim();
-const c = document.getElementById("opt-c").value.trim();
-const d = document.getElementById("opt-d").value.trim();
-const ans = document.getElementById("correct-opt-select").value;
-const logic = document.getElementById("logic-explain-input").value.trim();
-if (!qText || !a || !b || !c || !d) {
-return;
-}
-draftQuestions.push({
-question: qText,
-options: { A: a, B: b, C: c, D: d },
-correct: ans,
-logic: logic || "Verilen verileri adım adım inceleyip doğru seçeneği doğrulayın."
-});
-document.getElementById("question-text-input").value = "";
-document.getElementById("opt-a").value = "";
-document.getElementById("opt-b").value = "";
-document.getElementById("opt-c").value = "";
-document.getElementById("opt-d").value = "";
-document.getElementById("logic-explain-input").value = "";
-appendMsg("system", "Soru eklendi. Toplam soru sayısı: " + draftQuestions.length);
-});
-saveTestBtn.addEventListener("click", function() {
-const title = document.getElementById("test-title-input").value.trim() || "KURT Deneme Testi";
-if (!draftQuestions.length) {
-return;
-}
-savedTest = { title: title, questions: draftQuestions.slice() };
-appendMsg("system", "\"" + title + "\" kaydedildi. Çözmek için Aç butonuna basın.");
-});
-openTestBtn.addEventListener("click", function() {
-if (!savedTest || !savedTest.questions.length) {
-return;
-}
-userAnswers = {};
-testResult.classList.add("hidden");
-testRunner.classList.remove("hidden");
-testRunner.innerHTML = "";
-const heading = document.createElement("h3");
-heading.textContent = savedTest.title;
-testRunner.appendChild(heading);
-savedTest.questions.forEach(function(item, idx) {
-const box = document.createElement("div");
-box.className = "q-card";
-const qTitle = document.createElement("p");
-qTitle.textContent = (idx + 1) + ". " + item.question;
-box.appendChild(qTitle);
-["A", "B", "C", "D"].forEach(function(letter) {
-const lbl = document.createElement("label");
-lbl.className = "opt-row";
-const radio = document.createElement("input");
-radio.type = "radio";
-radio.name = "q_" + idx;
-radio.value = letter;
-radio.addEventListener("change", function() {
-userAnswers[idx] = letter;
-});
-lbl.appendChild(radio);
-lbl.appendChild(document.createTextNode(" " + letter + ") " + item.options[letter]));
-box.appendChild(lbl);
-});
-testRunner.appendChild(box);
-});
-const finishBtn = document.createElement("button");
-finishBtn.type = "button";
-finishBtn.className = "btn-primary";
-finishBtn.textContent = "Testi Bitir ve Sonuçları Gör";
-finishBtn.addEventListener("click", function() {
-let correctCount = 0;
-let wrongCount = 0;
-testResult.innerHTML = "";
-savedTest.questions.forEach(function(item, idx) {
-const chosen = userAnswers[idx] || null;
-const isRight = chosen === item.correct;
-if (chosen !== null) {
-if (isRight) {
-correctCount += 1;
-} else {
-wrongCount += 1;
-}
-}
-const line = document.createElement("div");
-line.className = "result-item";
-const statusText = chosen === null ? "Boş" : (isRight ? "Doğru" : "Yanlış");
-line.textContent = "Soru " + (idx + 1) + ": " + statusText + " (Seçim: " + (chosen || "-") + " | Doğru: " + item.correct + ") — Mantık: " + item.logic;
-testResult.appendChild(line);
-});
-const netScore = correctCount - (wrongCount / 3);
-const summary = document.createElement("div");
-summary.className = "result-summary";
-summary.textContent = "Doğru: " + correctCount + " | Yanlış: " + wrongCount + " | Net: " + netScore.toFixed(2);
-testResult.prepend(summary);
-testResult.classList.remove("hidden");
-});
-testRunner.appendChild(finishBtn);
-});
-openSheetBtn.addEventListener("click", function() {
-sheetStudio.classList.remove("hidden");
-});
-closeSheetBtn.addEventListener("click", function() {
-sheetStudio.classList.add("hidden");
-});
-addSheetRowBtn.addEventListener("click", function() {
-const table = document.getElementById("kurt-sheet-table");
-const colCount = table.rows[0].cells.length;
-const row = table.tBodies[0].insertRow();
-for (let i = 0; i < colCount; i += 1) {
-const cell = row.insertCell();
-cell.contentEditable = "true";
-cell.textContent = "";
-}
-});
-addSheetColBtn.addEventListener("click", function() {
-const table = document.getElementById("kurt-sheet-table");
-const th = document.createElement("th");
-th.contentEditable = "true";
-th.textContent = "Başlık " + (table.rows[0].cells.length + 1);
-table.tHead.rows[0].appendChild(th);
-Array.from(table.tBodies[0].rows).forEach(function(r) {
-const td = r.insertCell();
-td.contentEditable = "true";
-td.textContent = "";
-});
-});
-exportCsvBtn.addEventListener("click", function() {
-const table = document.getElementById("kurt-sheet-table");
-const lines = Array.from(table.rows).map(function(row) {
-return Array.from(row.cells).map(function(cell) {
-return "\"" + cell.textContent.replace(/"/g, "\"\"") + "\"";
-}).join(",");
-});
-const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-const name = (document.getElementById("sheet-title-input").value.trim() || "kurt-tablo") + ".csv";
-a.href = url;
-a.download = name;
-a.click();
-URL.revokeObjectURL(url);
-});
-addOwnerBtn.addEventListener("click", function() {
-const input = document.getElementById("new-owner-email");
-const mail = input.value.trim();
-if (!mail || !window.KurtAuth) {
-return;
-}
-window.KurtAuth.addAuthorizedEmail(mail);
-input.value = "";
-});
-});
-</script>
+<script src="media.js"></script>
+<script src="voice.js"></script>
+<script src="connectors.js"></script>
+<script src="tests.js"></script>
+<script src="vip.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
