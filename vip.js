@@ -1,30 +1,30 @@
 (function() {
-function isVipActive() {
+function isElevatedSession() {
 return Boolean(window.KurtAuth && window.KurtAuth.isOwnerSession());
 }
-function getResponseMultiplier() {
-if (!isVipActive()) {
-return 2;
+function getDepthLevel() {
+if (!isElevatedSession()) {
+return 1;
 }
 const turboChk = document.getElementById("turbo-mode-toggle");
-return (!turboChk || turboChk.checked) ? 4 : 2;
+return (!turboChk || turboChk.checked) ? 2 : 1;
 }
 function runDiagnostics() {
-if (!isVipActive()) {
+if (!isElevatedSession()) {
 return "";
 }
 const memStats = window.KurtMemory ? window.KurtMemory.dumpStats() : { entries: 0, traits: 0 };
 const connSummary = window.KurtConnectors ? window.KurtConnectors.getActiveSummary() : "";
 return [
-"KURT AI 4x VIP Çekirdek Tanı Raporu:",
-"- Analiz & Derinlik Katsayısı: " + getResponseMultiplier() + "x (Standart Katman: 2x)",
+"Çekirdek Tanı Raporu:",
+"- Derinlik Seviyesi: " + (getDepthLevel() === 2 ? "Yüksek" : "Standart"),
 "- Kalıcı Hafıza Kaydı: " + memStats.entries + " satır | Profil Notu: " + memStats.traits,
 "- Aktif Bağlayıcı Durumu: " + (connSummary || "Seçili bağlayıcı yok")
 ].join("\n");
 }
 window.KurtVip = {
-isVipActive: isVipActive,
-getResponseMultiplier: getResponseMultiplier,
+isVipActive: isElevatedSession,
+getResponseMultiplier: getDepthLevel,
 runDiagnostics: runDiagnostics
 };
 })();
