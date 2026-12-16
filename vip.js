@@ -1,160 +1,190 @@
 (function() {
-const VIP_STATE_KEY = "kurt_ai_vip_state_v1";
-const PRIMARY_OWNER_EMAIL = "eneskurt5425@gmail.com";
+const STORAGE_KEY = "kurt_ai_vip_vault_v2";
+const OWNER_EMAIL = "eneskurt5425@gmail.com";
 
-let vipState = loadState();
-
-function normalizeEmail(addr) {
-return String(addr || "").trim().toLowerCase();
+function normalizeEmail(raw) {
+return String(raw || "").trim().toLowerCase();
 }
 
-function isValidEmail(addr) {
-return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(addr));
+function isValidEmail(raw) {
+return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(raw));
 }
 
-function loadState() {
+function loadVault() {
 try {
-const raw = localStorage.getItem(VIP_STATE_KEY);
+const raw = localStorage.getItem(STORAGE_KEY);
 if (raw) {
 const parsed = JSON.parse(raw);
-const list = Array.isArray(parsed.vipEmails) ? parsed.vipEmails.map(normalizeEmail).filter(Boolean) : [PRIMARY_OWNER_EMAIL];
-if (!list.includes(PRIMARY_OWNER_EMAIL)) {
-list.unshift(PRIMARY_OWNER_EMAIL);
+const list = Array.isArray(parsed.allowedEmails)
+? parsed.allowedEmails.map(normalizeEmail).filter(isValidEmail)
+: [OWNER_EMAIL];
+if (!list.includes(OWNER_EMAIL)) {
+list.unshift(OWNER_EMAIL);
 }
 return {
-vipActive: Boolean(parsed.vipActive),
-vipEmails: list,
-currentUserEmail: normalizeEmail(parsed.currentUserEmail || "")
+ownerEmail: OWNER_EMAIL,
+activeEmail: normalizeEmail(parsed.activeEmail || ""),
+allowedEmails: Array.from(new Set(list)),
+auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog.slice(-60) : []
 };
 }
 } catch (err) {
 }
 return {
-vipActive: false,
-vipEmails: [PRIMARY_OWNER_EMAIL],
-currentUserEmail: ""
+ownerEmail: OWNER_EMAIL,
+activeEmail: "",
+allowedEmails: [OWNER_EMAIL],
+auditLog: []
 };
 }
 
-function saveState() {
+let vault = loadVault();
+
+function persistVault() {
 try {
-localStorage.setItem(VIP_STATE_KEY, JSON.stringify(vipState));
+localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
 } catch (err) {
 }
 }
 
-function setCurrentUserEmail(email) {
-vipState.currentUserEmail = normalizeEmail(email);
-if (vipState.currentUserEmail === PRIMARY_OWNER_EMAIL) {
-vipState.vipActive = true;
-} else if (vipState.vipEmails.includes(vipState.currentUserEmail)) {
-vipState.vipActive = true;
+function recordAudit(action, detail) {
+vault.auditLog.push({
+action: String(action || ""),
+detail: String(detail || ""),
+by: vault.activeEmail || "guest",
+at: new Date().toISOString()
+});
+if (vault.auditLog.length > 80) {
+vault.auditLog.shift();
 }
-saveState();
+persistVault();
+}
+
+function setActiveSessionEmail(email) {
+vault.activeEmail = normalizeEmail(email);
+persistVault();
+return isVipAuthorized();
 }
 
 function isPrimaryOwner() {
-return normalizeEmail(vipState.currentUserEmail) === PRIMARY_OWNER_EMAIL;
+return normalizeEmail(vault.activeEmail) === OWNER_EMAIL;
+}
+
+function isVipAuthorized() {
+const current = normalizeEmail(vault.activeEmail);
+if (!current) {
+return false;
+}
+if (current === OWNER_EMAIL) {
+return true;
+}
+return vault.allowedEmails.includes(current);
 }
 
 function isVipActive() {
-if (isPrimaryOwner()) {
-return true;
-}
-if (vipState.currentUserEmail && vipState.vipEmails.includes(vipState.currentUserEmail)) {
-return true;
-}
-return Boolean(vipState.vipActive);
-}
-
-function activateStandardVip() {
-vipState.vipActive = true;
-saveState();
-return "VIP modu aktif edildi.";
+return isVipAuthorized();
 }
 
 function addVipEmail(targetEmail) {
 if (!isPrimaryOwner()) {
-return "Bu komut yalnızca " + PRIMARY_OWNER_EMAIL + " e-postasına özeldir.";
+recordAudit("DENIED_ADD", targetEmail);
+return "Yetkisiz işlem: VIP e-posta ekleme yalnızca " + OWNER_EMAIL + " hesabına özeldir.";
 }
 const clean = normalizeEmail(targetEmail);
 if (!isValidEmail(clean)) {
-return "Geçerli bir e-posta adresi girin.";
+return "Geçerli bir e-posta adresi girilmelidir.";
 }
-if (!vipState.vipEmails.includes(clean)) {
-vipState.vipEmails.push(clean);
-saveState();
+if (!vault.allowedEmails.includes(clean)) {
+vault.allowedEmails.push(clean);
+recordAudit("VIP_ADD", clean);
+persistVault();
 }
-return clean + " VIP listesine eklendi. Toplam VIP e-posta sayısı: " + vipState.vipEmails.length;
+return clean + " VIP listesine eklendi. Yetkili VIP sayısı: " + vault.allowedEmails.length;
 }
 
 function removeVipEmail(targetEmail) {
 if (!isPrimaryOwner()) {
-return "Bu komut yalnızca " + PRIMARY_OWNER_EMAIL + " e-postasına özeldir.";
+recordAudit("DENIED_REMOVE", targetEmail);
+return "Yetkisiz işlem: VIP e-posta çıkarma yalnızca " + OWNER_EMAIL + " hesabına özeldir.";
 }
 const clean = normalizeEmail(targetEmail);
-if (clean === PRIMARY_OWNER_EMAIL) {
-return "Ana kurucu e-postası (" + PRIMARY_OWNER_EMAIL + ") VIP listesinden çıkarılamaz.";
+if (clean === OWNER_EMAIL) {
+return "Sahip hesabı (" + OWNER_EMAIL + ") VIP listesinden çıkarılamaz.";
 }
-const beforeLen = vipState.vipEmails.length;
-vipState.vipEmails = vipState.vipEmails.filter(function(item) {
+const prevLen = vault.allowedEmails.length;
+vault.allowedEmails = vault.allowedEmails.filter(function(item) {
 return item !== clean;
 });
-saveState();
-if (vipState.vipEmails.length === beforeLen) {
+persistVault();
+if (vault.allowedEmails.length === prevLen) {
 return clean + " VIP listesinde bulunamadı.";
 }
-return clean + " VIP listesinden çıkarıldı. Toplam VIP e-posta sayısı: " + vipState.vipEmails.length;
+recordAudit("VIP_REMOVE", clean);
+return clean + " VIP listesinden çıkarıldı. Yetkili VIP sayısı: " + vault.allowedEmails.length;
 }
 
-function handleVipChatCommand(rawText) {
+function listVipEmails() {
+if (!isVipAuthorized()) {
+return "VIP listesi yalnızca yetkili VIP hesaplara açıktır.";
+}
+return "Yetkili VIP E-Postalar (" + vault.allowedEmails.length + "):\n" + vault.allowedEmails.join("\n");
+}
+
+function handleChatCommand(rawText) {
 const text = String(rawText || "").trim();
 const low = text.toLowerCase();
 const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
 
-if (low.includes("vip") && (low.includes("ekle") || low.includes("add"))) {
+if ((low.includes("vip") || low.includes("vi")) && (low.includes("ekle") || low.includes("add"))) {
 if (!emailMatch) {
 return "Eklenecek e-posta adresini yazın. Örnek: ornek@mail.com adresini vip'e ekle";
 }
 return addVipEmail(emailMatch[0]);
 }
 
-if (low.includes("vip") && (low.includes("çıkar") || low.includes("cikar") || low.includes("sil") || low.includes("remove"))) {
+if ((low.includes("vip") || low.includes("vi")) && (low.includes("çıkar") || low.includes("cikar") || low.includes("sil") || low.includes("remove"))) {
 if (!emailMatch) {
 return "Çıkarılacak e-posta adresini yazın. Örnek: ornek@mail.com adresini vip'ten çıkar";
 }
 return removeVipEmail(emailMatch[0]);
 }
 
-if (low === "vip aç" || low === "vip ac" || low === "vip mod") {
-activateStandardVip();
-return "VIP modu etkinleştirildi.";
+if (low.includes("vip list") || low.includes("vip kimler")) {
+return listVipEmails();
 }
 
 return null;
 }
 
 function runDiagnostics() {
+if (!isVipAuthorized()) {
+return "VIP erişimi bulunmuyor.";
+}
 return [
-"KURT AI Çekirdek Tanısı",
-"- Durum: Çökmez Güvenli Mod Aktif",
-"- Sahip Yetkisi: " + (isPrimaryOwner() ? "Doğrulandı (" + PRIMARY_OWNER_EMAIL + ")" : "Standart/Misafir"),
-"- Kayıtlı VIP E-Posta Sayısı: " + vipState.vipEmails.length,
-"- Aktif Modüller: Brain, Media (2D/3D/Video), LGS Puan, Hafıza, Bağlayıcılar, Ses ve Ekran"
+"KURT AI VIP Çekirdek Tanısı",
+"- Kurucu / Sahip: Enes KURT (" + OWNER_EMAIL + ")",
+"- Aktif Hesap: " + (vault.activeEmail || "Belirsiz"),
+"- Yetki Seviyesi: " + (isPrimaryOwner() ? "Tam Sahip Yetkisi" : "Onaylı VIP Üye"),
+"- Kayıtlı VIP Sayısı: " + vault.allowedEmails.length,
+"- Son Kayıt Sayısı: " + vault.auditLog.length
 ].join("\n");
 }
 
 window.KurtVip = {
-setCurrentUserEmail: setCurrentUserEmail,
+OWNER_EMAIL: OWNER_EMAIL,
+setActiveSessionEmail: setActiveSessionEmail,
+setCurrentUserEmail: setActiveSessionEmail,
 isPrimaryOwner: isPrimaryOwner,
+isVipAuthorized: isVipAuthorized,
 isVipActive: isVipActive,
-activateStandardVip: activateStandardVip,
 addVipEmail: addVipEmail,
 removeVipEmail: removeVipEmail,
-handleVipChatCommand: handleVipChatCommand,
+listVipEmails: listVipEmails,
+handleChatCommand: handleChatCommand,
+handleVipChatCommand: handleChatCommand,
 runDiagnostics: runDiagnostics,
-getVipEmails: function() {
-return vipState.vipEmails.slice();
+getAllowedEmails: function() {
+return isVipAuthorized() ? vault.allowedEmails.slice() : [];
 }
 };
 })();
