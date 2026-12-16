@@ -1,122 +1,153 @@
 (function() {
-const MEM_KEY = "kurt_ai_memory_v4";
-const PROFILE_KEY = "kurt_ai_traits_v4";
+const STORAGE_KEY = "kurt_terminal_memory_v1";
 let tempMode = false;
-function setTempMode(enabled) {
-tempMode = Boolean(enabled);
+let state = loadInitial();
+
+function loadInitial() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+return {
+entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+traits: Array.isArray(parsed.traits) ? parsed.traits : []
+};
 }
-function isTempMode() {
-return tempMode;
+} catch (err) {
+return { entries: [], traits: [] };
 }
-function extractTraits(text) {
+return { entries: [], traits: [] };
+}
+
+function persist() {
+if (tempMode) {
+return;
+}
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+} catch (err) {
+}
+}
+
+function extractTraitsFromText(text) {
 const clean = String(text || "").trim();
-if (!clean) {
-return [];
+if (!clean || clean.length < 4) {
+return;
 }
-const traits = [];
 const patterns = [
-/adım\s+([a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s]{2,30})/i,
-/ben\s+([a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s]{2,35})/i,
-/sevdiğim\s+([a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s]{2,35})/i,
-/hedefim\s+([a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s]{2,40})/i
+/benim adım\s+([^\.,!\n]+)/i,
+/adım\s+([^\.,!\n]+)/i,
+/hedefim\s+([^\.,!\n]+)/i,
+/çalıştığım\s+konu\s*:\s*([^\.,!\n]+)/i,
+/proje\s*:\s*([^\.,!\n]+)/i
 ];
 patterns.forEach(function(rx) {
 const m = clean.match(rx);
 if (m && m[1]) {
-traits.push(m[1].trim());
+addTrait(m[1].trim());
 }
 });
-return traits;
 }
+
+function addTrait(traitText) {
+const val = String(traitText || "").trim();
+if (!val) {
+return;
+}
+if (!state.traits.includes(val)) {
+state.traits.push(val);
+if (state.traits.length > 40) {
+state.traits.shift();
+}
+persist();
+}
+}
+
 function recordEntry(role, text) {
-if (tempMode || role === "system") {
+const clean = String(text || "").trim();
+if (!clean) {
 return;
 }
-const cleanText = String(text || "").trim();
-if (!cleanText) {
-return;
-}
-try {
-const list = JSON.parse(localStorage.getItem(MEM_KEY) || "[]");
-list.push({
-role: role,
-text: cleanText,
-at: Date.now()
-});
-localStorage.setItem(MEM_KEY, JSON.stringify(list.slice(-500)));
 if (role === "user") {
-const foundTraits = extractTraits(cleanText);
-if (foundTraits.length) {
-const existingTraits = JSON.parse(localStorage.getItem(PROFILE_KEY) || "[]");
-foundTraits.forEach(function(tr) {
-if (!existingTraits.includes(tr)) {
-existingTraits.push(tr);
+extractTraitsFromText(clean);
 }
+state.entries.push({
+role: role || "user",
+text: clean.slice(0, 600),
+ts: Date.now()
 });
-localStorage.setItem(PROFILE_KEY, JSON.stringify(existingTraits.slice(-100)));
+if (state.entries.length > 250) {
+state.entries.shift();
 }
+persist();
 }
-} catch (err) {
-}
-}
+
 function findRelevantContext(query) {
-if (tempMode) {
-return "";
-}
-const q = String(query || "").toLowerCase();
-const tokens = q.split(/[^a-zA-ZçğıöşüÇĞİÖŞÜ0-9]+/).filter(function(w) {
+const words = String(query || "")
+.toLowerCase()
+.split(/[^a-zçğıöşü0-9]+/i)
+.filter(function(w) {
 return w.length >= 3;
 });
-try {
-const traits = JSON.parse(localStorage.getItem(PROFILE_KEY) || "[]");
-const matchedTraits = traits.filter(function(t) {
-const lowT = t.toLowerCase();
-return tokens.some(function(tok) {
-return lowT.includes(tok) || tok.includes(lowT);
+const matches = [];
+state.traits.forEach(function(tr) {
+const low = tr.toLowerCase();
+if (words.some(function(w) { return low.includes(w); })) {
+matches.push("Profil: " + tr);
+}
 });
-});
-const list = JSON.parse(localStorage.getItem(MEM_KEY) || "[]");
-let bestSnippet = "";
-for (let i = list.length - 1; i >= 0; i -= 1) {
-const itemText = String(list[i].text || "");
-const lowItem = itemText.toLowerCase();
-const hit = tokens.some(function(tok) {
-return lowItem.includes(tok);
-});
-if (hit && !lowItem.includes("kurt ai (")) {
-bestSnippet = itemText.slice(0, 160);
-break;
+for (let i = state.entries.length - 1; i >= 0 && matches.length < 3; i -= 1) {
+const item = state.entries[i];
+const low = String(item.text || "").toLowerCase();
+if (words.some(function(w) { return low.includes(w); })) {
+matches.push(item.role + ": " + item.text.slice(0, 120));
 }
 }
-const parts = [];
-if (matchedTraits.length) {
-parts.push("Hatırlanan Özellikler: " + matchedTraits.join(", "));
+return matches.join(" | ");
 }
-if (bestSnippet) {
-parts.push("Önceki Kayıt: " + bestSnippet);
+
+function refreshUi() {
+const statsBox = document.getElementById("memory-stats-box");
+const traitsBox = document.getElementById("memory-traits-list");
+if (statsBox) {
+statsBox.textContent = "Kayıt: " + state.entries.length + " | Not: " + state.traits.length + (tempMode ? " (Geçici)" : "");
 }
-return parts.join(" | ");
-} catch (err) {
-return "";
+if (traitsBox) {
+if (state.traits.length === 0) {
+traitsBox.textContent = "Henüz kayıtlı profil notu yok.";
+} else {
+traitsBox.textContent = state.traits.slice(-6).join(" • ");
 }
 }
+}
+
+function setTempMode(enabled) {
+tempMode = Boolean(enabled);
+}
+
+function isTempMode() {
+return tempMode;
+}
+
 function dumpStats() {
-try {
-const list = JSON.parse(localStorage.getItem(MEM_KEY) || "[]");
-const traits = JSON.parse(localStorage.getItem(PROFILE_KEY) || "[]");
 return {
-entries: list.length,
-traits: traits.length
+entries: state.entries.length,
+traits: state.traits.length
 };
-} catch (err) {
-return { entries: 0, traits: 0 };
 }
+
+function exportJson() {
+return JSON.stringify(state, null, 2);
 }
+
 window.KurtMemory = {
+recordEntry: recordEntry,
+addTrait: addTrait,
+findRelevantContext: findRelevantContext,
+refreshUi: refreshUi,
 setTempMode: setTempMode,
 isTempMode: isTempMode,
-recordEntry: recordEntry,
-findRelevantContext: findRelevantContext,
-dumpStats: dumpStats
+dumpStats: dumpStats,
+exportJson: exportJson
 };
 })();
