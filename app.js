@@ -1,16 +1,34 @@
 (function() {
 let currentLang = "tr";
+
 function updateStatus(msg) {
 const banner = document.getElementById("status-banner");
 if (banner) {
 banner.textContent = msg;
 }
 }
+
+function updateClockBadge() {
+const badge = document.getElementById("live-clock-badge");
+if (!badge) {
+return;
+}
+const now = new Date();
+const hh = String(now.getHours()).padStart(2, "0");
+const mm = String(now.getMinutes()).padStart(2, "0");
+const ss = String(now.getSeconds()).padStart(2, "0");
+badge.textContent = hh + ":" + mm + ":" + ss;
+}
+
 function syncElevatedUi() {
 const elevated = Boolean(window.KurtVip && window.KurtVip.isVipActive());
 const panel = document.getElementById("core-control-panel");
+const tierPill = document.getElementById("tier-indicator-pill");
 if (panel) {
 panel.classList.toggle("hidden", !elevated);
+}
+if (tierPill) {
+tierPill.textContent = elevated ? "Katman: Çekirdek" : "Katman: Standart";
 }
 if (elevated) {
 document.body.setAttribute("data-kurt-mode", "elevated");
@@ -18,6 +36,7 @@ document.body.setAttribute("data-kurt-mode", "elevated");
 document.body.removeAttribute("data-kurt-mode");
 }
 }
+
 function appendMessage(role, text) {
 const feed = document.getElementById("chat-feed");
 if (!feed) {
@@ -32,10 +51,11 @@ if (window.KurtMemory) {
 window.KurtMemory.recordEntry(role, text);
 window.KurtMemory.refreshUi();
 }
-if (role === "kurt" && window.KurtVoice) {
+if (role === "kurt" && window.KurtVoice && typeof window.KurtVoice.speak === "function") {
 window.KurtVoice.speak(text, currentLang);
 }
 }
+
 function detectLanguageCommand(text) {
 const low = String(text || "").toLowerCase();
 const dict = {
@@ -71,10 +91,12 @@ return true;
 }
 return false;
 }
+
 function isCreatorQuestion(text) {
 const low = String(text || "").toLowerCase();
 return low.includes("kim kurdu") || low.includes("kurucun") || low.includes("kim yaptı") || low.includes("who made") || low.includes("who created");
 }
+
 async function processUserPrompt(rawInput) {
 const text = String(rawInput || "").trim();
 if (!text) {
@@ -83,23 +105,35 @@ return;
 syncElevatedUi();
 appendMessage("user", text);
 detectLanguageCommand(text);
+
 if (isCreatorQuestion(text)) {
 appendMessage("kurt", "Beni ENES KURT kurdu ve geliştirdi. Enes Kurt; hızlı üreten, olimpiyat disiplinine sahip, mühendislik ve yazılım mimarisine odaklanan vizyoner bir geliştiricidir.");
 return;
 }
+
+if (window.KurtCommander && typeof window.KurtCommander.tryExecuteChatCommand === "function") {
+const cmdReply = window.KurtCommander.tryExecuteChatCommand(text);
+if (cmdReply) {
+appendMessage("kurt", "KURT (" + currentLang.toUpperCase() + ")\n\n" + cmdReply);
+return;
+}
+}
+
 updateStatus("Yanıt hazırlanıyor...");
 const elevated = Boolean(window.KurtVip && window.KurtVip.isVipActive());
 const memContext = window.KurtMemory ? window.KurtMemory.findRelevantContext(text) : "";
 const mediaContext = window.KurtMedia ? window.KurtMedia.getActiveContextSummary() : "";
 const connContext = window.KurtConnectors ? window.KurtConnectors.getActiveSummary() : "";
+
 let researchResult = { summary: "", links: "" };
-if (window.KurtResearch) {
+if (window.KurtResearch && typeof window.KurtResearch.investigate === "function") {
 try {
 researchResult = await window.KurtResearch.investigate(text, elevated);
 } catch (err) {
 researchResult = { summary: "", links: "" };
 }
 }
+
 const brainText = window.KurtBrain ? window.KurtBrain.reasonAboutQuery(text, researchResult.summary, elevated, mediaContext) : "";
 const sections = [];
 sections.push("KURT (" + currentLang.toUpperCase() + ")");
@@ -118,14 +152,20 @@ sections.push("Hafıza Eşleşmesi: " + memContext);
 if (connContext) {
 sections.push("Bağlayıcılar: " + connContext);
 }
+
 appendMessage("kurt", sections.join("\n\n"));
 updateStatus("Sistem Hazır • Kognitif Motor Aktif");
 }
+
 document.addEventListener("DOMContentLoaded", function() {
 syncElevatedUi();
-if (window.KurtMemory) {
+updateClockBadge();
+setInterval(updateClockBadge, 1000);
+
+if (window.KurtMemory && typeof window.KurtMemory.refreshUi === "function") {
 window.KurtMemory.refreshUi();
 }
+
 const langModal = document.getElementById("lang-modal");
 const authModal = document.getElementById("auth-modal");
 const langSelect = document.getElementById("lang-select");
@@ -180,6 +220,7 @@ authModal.classList.remove("hidden");
 }
 });
 }
+
 if (emailLoginBtn) {
 emailLoginBtn.addEventListener("click", function() {
 const inp = document.getElementById("auth-email-input");
@@ -195,6 +236,7 @@ authModal.classList.add("hidden");
 appendMessage("kurt", "Oturum açıldı.");
 });
 }
+
 document.querySelectorAll(".social-login-btn").forEach(function(btn) {
 btn.addEventListener("click", function() {
 const prov = btn.getAttribute("data-provider") || "Sosyal";
@@ -208,6 +250,7 @@ authModal.classList.add("hidden");
 appendMessage("kurt", prov + " ile oturum açıldı.");
 });
 });
+
 if (guestBtn) {
 guestBtn.addEventListener("click", function() {
 if (window.KurtAuth) {
@@ -220,11 +263,13 @@ authModal.classList.add("hidden");
 appendMessage("kurt", "Hızlı oturum başlatıldı.");
 });
 }
+
 if (openAuthBtn && authModal) {
 openAuthBtn.addEventListener("click", function() {
 authModal.classList.remove("hidden");
 });
 }
+
 if (tempChatBtn) {
 tempChatBtn.addEventListener("click", function() {
 const nextState = !(window.KurtMemory && window.KurtMemory.isTempMode());
@@ -235,6 +280,7 @@ window.KurtMemory.refreshUi();
 tempChatBtn.textContent = nextState ? "Geçici Sohbet: Açık" : "Geçici Sohbet: Kapalı";
 });
 }
+
 if (clearChatBtn) {
 clearChatBtn.addEventListener("click", function() {
 const feed = document.getElementById("chat-feed");
@@ -244,6 +290,7 @@ feed.innerHTML = "";
 updateStatus("Sohbet ekranı temizlendi.");
 });
 }
+
 if (promptForm && promptInput) {
 promptForm.addEventListener("submit", function(ev) {
 ev.preventDefault();
@@ -255,19 +302,22 @@ promptInput.value = "";
 processUserPrompt(val);
 });
 }
+
 if (mediaInput) {
 mediaInput.addEventListener("change", function(ev) {
-if (window.KurtMedia) {
+if (window.KurtMedia && typeof window.KurtMedia.ingestUnlimitedFiles === "function") {
 window.KurtMedia.ingestUnlimitedFiles(ev.target.files, mediaTray);
 }
 });
 }
+
 if (toggleTestBtn && testStudio) {
 toggleTestBtn.addEventListener("click", function() {
 testStudio.classList.toggle("hidden");
 });
 }
-if (calcNetBtn && window.KurtTests) {
+
+if (calcNetBtn && window.KurtTests && typeof window.KurtTests.recordScore === "function") {
 calcNetBtn.addEventListener("click", function() {
 const subj = document.getElementById("test-subject-input");
 const cEl = document.getElementById("test-correct-input");
@@ -285,16 +335,19 @@ out.textContent = res;
 }
 });
 }
+
 if (toggleMediaStudioBtn && mediaStudio) {
 toggleMediaStudioBtn.addEventListener("click", function() {
 mediaStudio.classList.toggle("hidden");
 });
 }
+
 if (closeMediaStudioBtn && mediaStudio) {
 closeMediaStudioBtn.addEventListener("click", function() {
 mediaStudio.classList.add("hidden");
 });
 }
+
 if (genImgBtn) {
 genImgBtn.addEventListener("click", function() {
 const pEl = document.getElementById("media-prompt-input");
@@ -307,11 +360,12 @@ vEl.classList.add("hidden");
 if (cEl) {
 cEl.classList.remove("hidden");
 }
-if (window.KurtMedia) {
+if (window.KurtMedia && typeof window.KurtMedia.renderGeneratedImage === "function") {
 window.KurtMedia.renderGeneratedImage(pEl ? pEl.value : "", sEl ? sEl.value : "wolf-crest", cEl);
 }
 });
 }
+
 if (genVidBtn) {
 genVidBtn.addEventListener("click", function() {
 const pEl = document.getElementById("media-prompt-input");
@@ -325,50 +379,57 @@ cEl.classList.add("hidden");
 if (vEl) {
 vEl.classList.remove("hidden");
 }
-if (window.KurtMedia) {
+if (window.KurtMedia && typeof window.KurtMedia.renderGeneratedVideo === "function") {
 window.KurtMedia.renderGeneratedVideo(pEl ? pEl.value : "", sEl ? sEl.value : "wolf-crest", dEl ? dEl.value : "3", vEl, cEl);
 }
 });
 }
+
 if (toggleConnStudioBtn && connStudio) {
 toggleConnStudioBtn.addEventListener("click", function() {
 connStudio.classList.toggle("hidden");
 });
 }
+
 if (closeConnStudioBtn && connStudio) {
 closeConnStudioBtn.addEventListener("click", function() {
 connStudio.classList.add("hidden");
 });
 }
+
 if (saveNoteBtn) {
 saveNoteBtn.addEventListener("click", function() {
 const nInp = document.getElementById("quick-note-input");
-const out = document.getElementById("connectors-output-box");
+const area = document.getElementById("quick-notes-area");
 if (!nInp || !nInp.value.trim()) {
 return;
 }
+const val = nInp.value.trim();
 if (window.KurtConnectors && typeof window.KurtConnectors.addNote === "function") {
-window.KurtConnectors.addNote(nInp.value.trim());
+window.KurtConnectors.addNote(val);
 } else if (window.KurtMemory) {
-window.KurtMemory.addTrait("Not: " + nInp.value.trim());
+window.KurtMemory.addTrait("Not: " + val);
 window.KurtMemory.refreshUi();
 }
-if (out) {
-out.textContent = "Not kaydedildi: " + nInp.value.trim();
+if (area) {
+area.value = (area.value ? area.value + "\n" : "") + val;
 }
 nInp.value = "";
 });
 }
+
 if (openSheetBtn && sheetStudio) {
 openSheetBtn.addEventListener("click", function() {
 sheetStudio.classList.remove("hidden");
 });
 }
+
 if (closeSheetBtn && sheetStudio) {
 closeSheetBtn.addEventListener("click", function() {
 sheetStudio.classList.add("hidden");
 });
 }
+
 if (addRowBtn) {
 addRowBtn.addEventListener("click", function() {
 const tbl = document.getElementById("kurt-sheet-table");
@@ -384,6 +445,7 @@ td.textContent = "";
 }
 });
 }
+
 if (addColBtn) {
 addColBtn.addEventListener("click", function() {
 const tbl = document.getElementById("kurt-sheet-table");
@@ -401,6 +463,7 @@ td.textContent = "";
 });
 });
 }
+
 if (exportCsvBtn) {
 exportCsvBtn.addEventListener("click", function() {
 const tbl = document.getElementById("kurt-sheet-table");
@@ -422,6 +485,7 @@ link.click();
 URL.revokeObjectURL(url);
 });
 }
+
 if (saveTraitBtn && window.KurtMemory) {
 saveTraitBtn.addEventListener("click", function() {
 const tInp = document.getElementById("manual-trait-input");
@@ -433,6 +497,7 @@ window.KurtMemory.refreshUi();
 tInp.value = "";
 });
 }
+
 if (exportMemBtn && window.KurtMemory) {
 exportMemBtn.addEventListener("click", function() {
 const raw = window.KurtMemory.exportJson();
@@ -445,6 +510,7 @@ link.click();
 URL.revokeObjectURL(url);
 });
 }
+
 if (addOwnerBtn) {
 addOwnerBtn.addEventListener("click", function() {
 const inp = document.getElementById("new-owner-email");
@@ -458,6 +524,7 @@ appendMessage("system", "Yetkili e-posta eklendi.");
 }
 });
 }
+
 if (diagBtn) {
 diagBtn.addEventListener("click", function() {
 if (window.KurtVip && window.KurtVip.isVipActive()) {
@@ -465,22 +532,26 @@ appendMessage("kurt", window.KurtVip.runDiagnostics());
 }
 });
 }
+
 if (turboToggle) {
 turboToggle.addEventListener("change", function() {
 updateStatus(turboToggle.checked ? "Derin Analiz Modu Aktif" : "Standart Analiz Modu Aktif");
 });
 }
+
 if (voiceListenBtn && window.KurtVoice && typeof window.KurtVoice.startListening === "function") {
 voiceListenBtn.addEventListener("click", function() {
 window.KurtVoice.startListening(currentLang);
 });
 }
+
 if (voiceStopBtn && window.KurtVoice && typeof window.KurtVoice.stopSpeaking === "function") {
 voiceStopBtn.addEventListener("click", function() {
 window.KurtVoice.stopSpeaking();
 });
 }
 });
+
 window.KurtAppendMsg = appendMessage;
 window.KurtOnVoicePhrase = processUserPrompt;
 window.KurtSyncUi = syncElevatedUi;
