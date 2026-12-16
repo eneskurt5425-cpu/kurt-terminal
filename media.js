@@ -1,122 +1,7 @@
 (function() {
-const chunkStore = [];
-function ingestUnlimitedFiles(fileList, trayEl) {
-const files = Array.from(fileList || []);
-if (!files.length || !trayEl) {
-return;
-}
-trayEl.classList.remove("hidden");
-files.forEach(function(file) {
-const chunkSize = 1048576;
-let offset = 0;
-let partCount = 0;
-const reader = new FileReader();
-reader.onload = function(ev) {
-chunkStore.push({
-fileName: file.name,
-mimeType: file.type,
-part: partCount,
-size: ev.target.result ? ev.target.result.byteLength : 0
-});
-partCount += 1;
-offset += chunkSize;
-if (offset < file.size) {
-stepRead();
-} else {
-const chip = document.createElement("span");
-chip.className = "media-chip";
-chip.textContent = file.name + " (" + partCount + " parça)";
-trayEl.appendChild(chip);
-}
-};
-function stepRead() {
-const slice = file.slice(offset, offset + chunkSize);
-reader.readAsArrayBuffer(slice);
-}
-stepRead();
-});
-}
-function renderGeneratedImage(promptText, styleMode, canvasEl) {
-if (!canvasEl) {
-return;
-}
-const ctx = canvasEl.getContext("2d");
-if (!ctx) {
-return;
-}
-canvasEl.classList.remove("hidden");
-const w = canvasEl.width;
-const h = canvasEl.height;
-ctx.clearRect(0, 0, w, h);
-const grad = ctx.createLinearGradient(0, 0, w, h);
-if (styleMode === "aurora") {
-grad.addColorStop(0, "#15263a");
-grad.addColorStop(0.5, "#23394e");
-grad.addColorStop(1, "#2a2742");
-} else if (styleMode === "diagram") {
-grad.addColorStop(0, "#111c2c");
-grad.addColorStop(1, "#1e3247");
-} else {
-grad.addColorStop(0, "#0e1726");
-grad.addColorStop(1, "#1d3140");
-}
-ctx.fillStyle = grad;
-ctx.fillRect(0, 0, w, h);
-ctx.strokeStyle = "rgba(201, 180, 147, 0.5)";
-ctx.lineWidth = 2;
-for (let i = 0; i < 6; i += 1) {
-ctx.beginPath();
-ctx.arc(150 + i * 76, 145, 28 + i * 7, 0, Math.PI * 2);
-ctx.stroke();
-}
-ctx.fillStyle = "#e6ecf5";
-ctx.font = "bold 19px system-ui, sans-serif";
-ctx.fillText("KURT AI Görsel Çıktısı", 28, 44);
-ctx.font = "14px system-ui, sans-serif";
-ctx.fillStyle = "#c9b493";
-ctx.fillText(String(promptText || "KURT AI Sahne").slice(0, 72), 28, 72);
-}
-function renderGeneratedVideo(promptText, styleMode, durationSec, videoEl, canvasEl) {
-if (!videoEl || !canvasEl || !canvasEl.captureStream) {
-return;
-}
-const seconds = Math.max(1, Math.min(20, parseInt(durationSec, 10) || 3));
-const stream = canvasEl.captureStream(24);
-if (typeof MediaRecorder === "undefined") {
-renderGeneratedImage(promptText, styleMode, canvasEl);
-return;
-}
-const chunks = [];
-let recorder = null;
-try {
-recorder = new MediaRecorder(stream);
-} catch (err) {
-renderGeneratedImage(promptText, styleMode, canvasEl);
-return;
-}
-recorder.ondataavailable = function(evt) {
-if (evt.data && evt.data.size > 0) {
-chunks.push(evt.data);
-}
-};
-recorder.onstop = function() {
-const blob = new Blob(chunks, { type: "video/webm" });
-const url = URL.createObjectURL(blob);
-videoEl.src = url;
-videoEl.classList.remove("hidden");
-videoEl.play().catch(function() {});
-};
-recorder.start();
-const startTs = Date.now();
-const timer = setInterval(function() {
-const elapsed = (Date.now() - startTs) / 1000;
-renderGeneratedImage(promptText + " [" + elapsed.toFixed(1) + "s]", styleMode, canvasEl);
-if (elapsed >= seconds) {
-clearInterval(timer);
-if (recorder.state !== "inactive") {
-recorder.stop();(function() {
-const ingestedFiles = [];
-function formatBytes(bytes) {
+const uploadedFiles = [];
+
+function formatSize(bytes) {
 const num = Number(bytes || 0);
 if (num < 1024) {
 return num + " B";
@@ -126,180 +11,228 @@ return (num / 1024).toFixed(1) + " KB";
 }
 return (num / 1048576).toFixed(2) + " MB";
 }
-function updateBadge() {
+
+function refreshFileCounter() {
 const badge = document.getElementById("media-count-badge");
 if (badge) {
-badge.textContent = ingestedFiles.length + " dosya";
+badge.textContent = uploadedFiles.length + " dosya";
 }
 }
-function inspectItem(item) {
+
+function showFileInInspector(entry) {
 const inspector = document.getElementById("media-inspector");
-if (!inspector || !item) {
+if (!inspector || !entry) {
 return;
 }
+inspector.classList.remove("hidden");
 inspector.innerHTML = "";
-const meta = document.createElement("div");
-meta.className = "inspector-meta";
-meta.textContent = "Dosya: " + item.name + " | Tür: " + (item.type || "bilinmiyor") + " | Boyut: " + formatBytes(item.size);
-inspector.appendChild(meta);
 
-if (item.type.startsWith("image/") && item.url) {
+const header = document.createElement("div");
+header.className = "inspector-header";
+header.textContent = "Dosya: " + entry.name + " | Tür: " + (entry.type || "dosya") + " | Boyut: " + formatSize(entry.size);
+inspector.appendChild(header);
+
+if (entry.type.startsWith("image/") && entry.url) {
 const img = document.createElement("img");
-img.src = item.url;
-img.alt = item.name;
-img.className = "inspector-preview-img";
+img.src = entry.url;
+img.alt = entry.name;
+img.className = "inspector-media";
 inspector.appendChild(img);
-} else if (item.type.startsWith("video/") && item.url) {
+} else if (entry.type.startsWith("video/") && entry.url) {
 const vid = document.createElement("video");
-vid.src = item.url;
+vid.src = entry.url;
 vid.controls = true;
-vid.className = "inspector-preview-video";
+vid.className = "inspector-media";
 inspector.appendChild(vid);
-} else if (item.type.startsWith("audio/") && item.url) {
+} else if (entry.type.startsWith("audio/") && entry.url) {
 const aud = document.createElement("audio");
-aud.src = item.url;
+aud.src = entry.url;
 aud.controls = true;
 inspector.appendChild(aud);
-} else if (typeof item.textPreview === "string" && item.textPreview.length > 0) {
+} else if (entry.textPreview) {
 const pre = document.createElement("pre");
-pre.className = "inspector-text";
-pre.textContent = item.textPreview.slice(0, 600);
+pre.className = "inspector-code";
+pre.textContent = entry.textPreview.slice(0, 800);
 inspector.appendChild(pre);
 }
 }
-function ingestUnlimitedFiles(fileList, trayEl) {
+
+function ingestUnlimitedFiles(fileList, trayContainer) {
 if (!fileList || fileList.length === 0) {
 return;
 }
-const targetTray = trayEl || document.getElementById("media-tray");
+const tray = trayContainer || document.getElementById("media-tray");
+if (tray) {
+tray.classList.remove("hidden");
+}
+
 Array.from(fileList).forEach(function(file, idx) {
-const url = URL.createObjectURL(file);
-const record = {
+const blobUrl = URL.createObjectURL(file);
+const item = {
 id: Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 7),
 name: file.name,
 type: file.type || "application/octet-stream",
 size: file.size || 0,
-url: url,
+url: blobUrl,
 textPreview: ""
 };
+
 if (
-record.type.startsWith("text/") ||
-/\.(txt|md|json|csv|js|html|css|py|ino|xml|log)$/i.test(record.name)
+item.type.startsWith("text/") ||
+/\.(txt|md|json|csv|js|html|css|py|ino|xml|log|c|cpp|h)$/i.test(item.name)
 ) {
-file.text().then(function(txt) {
-record.textPreview = txt;
+file.text().then(function(content) {
+item.textPreview = content;
 }).catch(function() {
-record.textPreview = "";
+item.textPreview = "";
 });
 }
-ingestedFiles.push(record);
-if (targetTray) {
+
+uploadedFiles.push(item);
+
+if (tray) {
 const chip = document.createElement("button");
 chip.type = "button";
 chip.className = "media-chip";
-chip.textContent = record.name + " (" + formatBytes(record.size) + ")";
+chip.textContent = item.name + " (" + formatSize(item.size) + ")";
 chip.addEventListener("click", function() {
-inspectItem(record);
+showFileInInspector(item);
 });
-targetTray.appendChild(chip);
+tray.appendChild(chip);
 }
+
 if (idx === fileList.length - 1) {
-inspectItem(record);
+showFileInInspector(item);
 }
 });
-updateBadge();
+
+refreshFileCounter();
 }
-function drawSceneFrame(ctx, w, h, promptText, styleName, phase) {
-const cleanPrompt = (promptText || "KURT Kognitif Sahne").trim();
+
+function projectPoint3D(x, y, z, rx, ry, fov, cx, cy) {
+const cosY = Math.cos(ry);
+const sinY = Math.sin(ry);
+const x1 = x * cosY - z * sinY;
+const z1 = z * cosY + x * sinY;
+
+const cosX = Math.cos(rx);
+const sinX = Math.sin(rx);
+const y2 = y * cosX - z1 * sinX;
+const z2 = z1 * cosX + y * sinX;
+
+const depth = Math.max(120, fov + z2);
+const scale = fov / depth;
+return {
+x: cx + x1 * scale,
+y: cy + y2 * scale
+};
+}
+
+function drawWireframeCube(ctx, cx, cy, size, rx, ry, color, lineWidth) {
+const h = size / 2;
+const corners = [
+[-h, -h, -h], [h, -h, -h], [h, h, -h], [-h, h, -h],
+[-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h]
+];
+const edges = [
+[0, 1], [1, 2], [2, 3], [3, 0],
+[4, 5], [5, 6], [6, 7], [7, 4],
+[0, 4], [1, 5], [2, 6], [3, 7]
+];
+const projected = corners.map(function(pt) {
+return projectPoint3D(pt[0], pt[1], pt[2], rx, ry, 360, cx, cy);
+});
+ctx.strokeStyle = color || "#38bdf8";
+ctx.lineWidth = lineWidth || 2;
+edges.forEach(function(edge) {
+const pA = projected[edge[0]];
+const pB = projected[edge[1]];
+ctx.beginPath();
+ctx.moveTo(pA.x, pA.y);
+ctx.lineTo(pB.x, pB.y);
+ctx.stroke();
+});
+}
+
+function renderFrame(ctx, w, h, promptText, styleName, phase) {
+const labelText = (promptText || "KURT AI 3D & Görsel Sahne").trim();
 ctx.clearRect(0, 0, w, h);
 
-const grad = ctx.createLinearGradient(0, 0, w, h);
+const bg = ctx.createLinearGradient(0, 0, w, h);
 if (styleName === "blueprint") {
-grad.addColorStop(0, "#091e3a");
-grad.addColorStop(1, "#0f3d68");
-} else if (styleName === "neon-grid") {
-grad.addColorStop(0, "#0b0f19");
-grad.addColorStop(1, "#1f1135");
-} else if (styleName === "minimal-dark") {
-grad.addColorStop(0, "#111317");
-grad.addColorStop(1, "#1e222a");
+bg.addColorStop(0, "#071a33");
+bg.addColorStop(1, "#0b355c");
+} else if (styleName === "aurora") {
+bg.addColorStop(0, "#0b1120");
+bg.addColorStop(1, "#1e1b4b");
+} else if (styleName === "diagram") {
+bg.addColorStop(0, "#0f172a");
+bg.addColorStop(1, "#1e293b");
 } else {
-grad.addColorStop(0, "#101622");
-grad.addColorStop(1, "#26182c");
+bg.addColorStop(0, "#080c14");
+bg.addColorStop(1, "#1a1329");
 }
-ctx.fillStyle = grad;
+ctx.fillStyle = bg;
 ctx.fillRect(0, 0, w, h);
 
-ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
 ctx.lineWidth = 1;
-const step = 32;
-for (let x = 0; x <= w; x += step) {
+for (let gx = 0; gx <= w; gx += 32) {
 ctx.beginPath();
-ctx.moveTo(x, 0);
-ctx.lineTo(x, h);
+ctx.moveTo(gx, 0);
+ctx.lineTo(gx, h);
 ctx.stroke();
 }
-for (let y = 0; y <= h; y += step) {
+for (let gy = 0; gy <= h; gy += 32) {
 ctx.beginPath();
-ctx.moveTo(0, y);
-ctx.lineTo(w, y);
+ctx.moveTo(0, gy);
+ctx.lineTo(w, gy);
 ctx.stroke();
 }
 
 const cx = w * 0.5;
 const cy = h * 0.44;
-const radius = 56 + Math.sin(phase * 4) * 6;
-ctx.strokeStyle = "#f59e0b";
-ctx.lineWidth = 3;
-ctx.beginPath();
-ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-ctx.stroke();
+const rotY = phase * 1.35;
+const rotX = 0.52 + Math.sin(phase) * 0.35;
 
-ctx.save();
-ctx.translate(cx, cy);
-ctx.rotate(phase * 1.2);
-ctx.strokeStyle = "#38bdf8";
-ctx.lineWidth = 2;
-for (let i = 0; i < 6; i += 1) {
-const angle = (Math.PI / 3) * i;
-ctx.beginPath();
-ctx.moveTo(0, 0);
-ctx.lineTo(Math.cos(angle) * (radius + 18), Math.sin(angle) * (radius + 18));
-ctx.stroke();
-}
-ctx.restore();
+drawWireframeCube(ctx, cx, cy, 98, rotX, rotY, "#38bdf8", 2.2);
+drawWireframeCube(ctx, cx, cy, 56, -rotX * 0.85, -rotY * 1.25, "#f59e0b", 1.8);
 
 ctx.fillStyle = "#f8fafc";
-ctx.font = "bold 20px sans-serif";
+ctx.font = "bold 17px sans-serif";
 ctx.textAlign = "center";
-ctx.fillText("KURT STÜDYO • " + styleName.toUpperCase(), cx, h - 54);
+ctx.fillText("KURT AI • Enes KURT | " + String(styleName || "wolf-crest").toUpperCase(), cx, h - 42);
 
 ctx.fillStyle = "#cbd5e1";
-ctx.font = "15px sans-serif";
-ctx.fillText(cleanPrompt.slice(0, 68), cx, h - 26);
+ctx.font = "13px sans-serif";
+ctx.fillText(labelText.slice(0, 76), cx, h - 18);
 }
+
 function renderGeneratedImage(promptText, styleName, canvasEl) {
 const canvas = canvasEl || document.getElementById("kurt-gen-canvas");
 if (!canvas) {
 return;
 }
+canvas.classList.remove("hidden");
 const ctx = canvas.getContext("2d");
 if (!ctx) {
 return;
 }
-drawSceneFrame(ctx, canvas.width, canvas.height, promptText, styleName || "wolf-crest", 0.35);
+renderFrame(ctx, canvas.width, canvas.height, promptText, styleName, 0.65);
 }
+
 function renderGeneratedVideo(promptText, styleName, durationSec, videoEl, canvasEl) {
 const canvas = canvasEl || document.getElementById("kurt-gen-canvas");
 const video = videoEl || document.getElementById("kurt-gen-video");
 if (!canvas || !video) {
 return;
 }
+canvas.classList.remove("hidden");
 const ctx = canvas.getContext("2d");
 if (!ctx) {
 return;
 }
-const seconds = Math.max(2, Math.min(10, Number(durationSec || 3)));
+const sec = Math.max(2, Math.min(10, Number(durationSec || 3)));
 if (typeof canvas.captureStream === "function" && typeof MediaRecorder !== "undefined") {
 const stream = canvas.captureStream(24);
 const chunks = [];
@@ -321,50 +254,35 @@ video.classList.remove("hidden");
 video.play().catch(function() {});
 };
 recorder.start();
-const start = performance.now();
-const totalMs = seconds * 1000;
-function tick(now) {
-const elapsed = now - start;
+const startTs = performance.now();
+const totalMs = sec * 1000;
+function loopFrame(now) {
+const elapsed = now - startTs;
 const progress = Math.min(1, elapsed / totalMs);
-drawSceneFrame(ctx, canvas.width, canvas.height, promptText, styleName || "wolf-crest", progress * Math.PI * 2);
+renderFrame(ctx, canvas.width, canvas.height, promptText, styleName, progress * Math.PI * 2);
 if (elapsed < totalMs) {
-requestAnimationFrame(tick);
+requestAnimationFrame(loopFrame);
 } else {
 recorder.stop();
 }
 }
-requestAnimationFrame(tick);
+requestAnimationFrame(loopFrame);
 } else {
-drawSceneFrame(ctx, canvas.width, canvas.height, promptText, styleName || "wolf-crest", 0.8);
-canvas.classList.remove("hidden");
+renderFrame(ctx, canvas.width, canvas.height, promptText, styleName, 1.0);
 }
 }
+
 function getActiveContextSummary() {
-if (ingestedFiles.length === 0) {
+if (uploadedFiles.length === 0) {
 return "";
 }
-const names = ingestedFiles.slice(-4).map(function(f) {
-return f.name + " (" + formatBytes(f.size) + ")";
-});
-return ingestedFiles.length + " dosya yüklü -> " + names.join(", ");
+return uploadedFiles.length + " dosya yüklü";
 }
+
 window.KurtMedia = {
 ingestUnlimitedFiles: ingestUnlimitedFiles,
 renderGeneratedImage: renderGeneratedImage,
 renderGeneratedVideo: renderGeneratedVideo,
-getActiveContextSummary: getActiveContextSummary,
-getFiles: function() {
-return ingestedFiles.slice();
-}
-};
-})();
-}
-}
-}, 120);
-}
-window.KurtMedia = {
-ingestUnlimitedFiles: ingestUnlimitedFiles,
-renderGeneratedImage: renderGeneratedImage,
-renderGeneratedVideo: renderGeneratedVideo
+getActiveContextSummary: getActiveContextSummary
 };
 })();
