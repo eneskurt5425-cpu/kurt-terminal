@@ -1,0 +1,48 @@
+@keyframes kurtCalmColorDrift {
+0% {
+background: radial-gradient(circle at 15% 22%, rgba(126, 168, 155, 0.16), transparent 46%), radial-gradient(circle at 85% 76%, rgba(120, 159, 196, 0.14), transparent 52%), #0c131f;
+}
+25% {
+background: radial-gradient(circle at 72% 24%, rgba(155, 146, 196, 0.15), transparent 48%), radial-gradient(circle at 26% 78%, rgba(201, 180, 147, 0.13), transparent 50%), #0e1625;
+}
+50% {
+background: radial-gradient(circle at 52% 18%, rgba(120, 159, 196, 0.15), transparent 48%), radial-gradient(circle at 68% 82%, rgba(126, 168, 155, 0.14), transparent 52%), #0d1523;
+}
+75% {
+background: radial-gradient(circle at 24% 28%, rgba(201, 180, 147, 0.13), transparent 46%), radial-gradient(circle at 78% 70%, rgba(155, 146, 196, 0.14), transparent 50%), #0e1726;
+}
+100% {
+background: radial-gradient(circle at 15% 22%, rgba(126, 168, 155, 0.16), transparent 46%), radial-gradient(circle at 85% 76%, rgba(120, 159, 196, 0.14), transparent 52%), #0c131f;
+}
+}
+#ambient-bg {
+position: fixed;
+inset: 0;
+z-index: -1;
+animation: kurtCalmColorDrift 36s ease-in-out infinite;
+pointer-events: none;
+}
+body.kurt-vip-active .tier-pill {
+background: rgba(201, 180, 147, 0.22);
+color: var(--accent-sand);
+border-color: rgba(201, 180, 147, 0.45);
+}
+body.kurt-vip-active .msg-kurt {
+border-color: rgba(201, 180, 147, 0.28);
+}
+.msg-kurt,
+.msg-user {
+box-shadow: 0 6px 20px rgba(4, 8, 15, 0.22);
+}
+.sidebar::-webkit-scrollbar,
+.chat-feed::-webkit-scrollbar,
+.test-studio::-webkit-scrollbar {
+width: 7px;
+height: 7px;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.chat-feed::-webkit-scrollbar-thumb,
+.test-studio::-webkit-scrollbar-thumb {
+background: rgba(158, 176, 200, 0.22);
+border-radius: 999px;
+}
