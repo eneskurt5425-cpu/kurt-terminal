@@ -17,7 +17,7 @@
 <canvas id="kurt-logo-modal" width="54" height="54"></canvas>
 <div>
 <h2>KURT AI — Dil Seçimi</h2>
-<p>Çalışmak istediğiniz ana dili seçin. Sohbet sırasında dil değiştirme komutu verebilirsiniz.</p>
+<p>Çalışmak istediğiniz ana dili seçin. Sohbet sırasında dil değiştirme ve kesintili sesli diyalog kullanabilirsiniz.</p>
 </div>
 </div>
 <select id="lang-select">
@@ -74,6 +74,7 @@
 <button id="voice-listen-btn" class="btn-secondary" type="button">Sesli Dinleme: Kapalı</button>
 <button id="voice-speak-btn" class="btn-secondary" type="button">Sesli Yanıt: Açık</button>
 <button id="screen-share-btn" class="btn-secondary" type="button">Ekran Paylaş</button>
+<button id="screen-snap-btn" class="btn-secondary" type="button">Ekran Karesi Analiz Et</button>
 <button id="toggle-media-studio-btn" class="btn-secondary" type="button">Görsel &amp; Video Stüdyo</button>
 <button id="toggle-test-builder-btn" class="btn-secondary" type="button">Test ve Analiz Paneli</button>
 <button id="toggle-connectors-studio-btn" class="btn-secondary" type="button">Bağlayıcılar Merkezi</button>
@@ -84,6 +85,21 @@
 <button id="toggle-translator-btn" class="btn-secondary" type="button">Çok Dilli Çeviri &amp; Sözlük</button>
 <button id="toggle-exporter-btn" class="btn-secondary" type="button">Rapor &amp; Yedek Merkezi</button>
 <button id="open-auth-btn" class="btn-ghost" type="button">Hesap / Giriş</button>
+</div>
+
+<div class="panel-section">
+<h3>Ses ve Kesinti Tercihleri</h3>
+<div id="live-voice-state" class="info-box">Canlı Ses: Hazır</div>
+<div id="live-voice-transcript" class="traits-box">Henüz sesli girdi alınmadı.</div>
+<select id="voice-select"></select>
+<label>Konuşma Hızı (0.6 - 1.8): <input id="voice-rate-input" type="number" step="0.05" min="0.6" max="1.8" value="1.02"></label>
+<label>Ses Tonu (0.5 - 1.8): <input id="voice-pitch-input" type="number" step="0.05" min="0.5" max="1.8" value="1.0"></label>
+</div>
+
+<div class="panel-section">
+<h3>Ekran Görüntü Durumu</h3>
+<div id="screen-vision-status" class="info-box">Ekran Paylaşımı: Kapalı</div>
+<div id="screen-vision-report" class="traits-box">Ekran paylaşımı açıldığında kare analizi burada görünür.</div>
 </div>
 
 <div class="panel-section">
@@ -385,7 +401,7 @@ Foto / Video Yükle (Sınırsız)
 </div>
 
 <form id="prompt-form" class="composer">
-<textarea id="prompt-input" rows="2" placeholder="Soru sor veya 'medya stüdyosunu aç', 'not al: ...', 'zar at', 'rapor oluştur' gibi komut yaz..."></textarea>
+<textarea id="prompt-input" rows="2" placeholder="Soru sor, ekranı paylaş, sesli konuş veya 'medya stüdyosunu aç', 'not al: ...', 'zar at' gibi komut yaz..."></textarea>
 <button id="send-prompt-btn" class="btn-primary" type="submit">Gönder</button>
 </form>
 </main>
@@ -407,6 +423,16 @@ Foto / Video Yükle (Sınırsız)
 <script src="translator.js"></script>
 <script src="exporter.js"></script>
 <script src="commander.js"></script>
+<script src="live_voice.js"></script>
+<script src="screen_vision.js"></script>
+<script src="math_olympiad_pro.js"></script>
+<script src="fusion_cad_helper.js"></script>
+<script src="mcu_pinout_studio.js"></script>
+<script src="lgs_net_tracker.js"></script>
+<script src="speedcube_timer.js"></script>
+<script src="web_lab_runner.js"></script>
+<script src="route_telemetry.js"></script>
+<script src="flashcard_deck.js"></script>
 <script src="app.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
