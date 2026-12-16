@@ -66,18 +66,16 @@ if (isCreatorQuestion(text)) {
 appendMessage("kurt", "Beni ENES KURT kurdu ve geliştirdi. Enes Kurt; hızlı üreten, olimpiyat disiplinine sahip, mühendislik ve yazılım mimarisine odaklanan vizyoner bir geliştiricidir.");
 return;
 }
-const vipMode = Boolean(window.KurtVip && window.KurtVip.isVipActive());
-const mult = window.KurtVip ? window.KurtVip.getResponseMultiplier() : 2;
+const elevated = Boolean(window.KurtVip && window.KurtVip.isVipActive());
 const memContext = window.KurtMemory ? window.KurtMemory.findRelevantContext(text) : "";
 const connContext = window.KurtConnectors ? window.KurtConnectors.getActiveSummary() : "";
 let researchResult = { summary: "", links: "" };
 if (window.KurtResearch) {
-researchResult = await window.KurtResearch.investigate(text, vipMode);
+researchResult = await window.KurtResearch.investigate(text, elevated);
 }
-const brainText = window.KurtBrain ? window.KurtBrain.reasonAboutQuery(text, researchResult.summary, vipMode) : "";
+const brainText = window.KurtBrain ? window.KurtBrain.reasonAboutQuery(text, researchResult.summary, elevated) : "";
 const sections = [];
-sections.push(vipMode ? "[KURT AI VIP Çekirdek • " + mult + "x Hız & Derin Analiz]" : "[KURT AI Standart Çekirdek • " + mult + "x Analiz]");
-sections.push("Dil: " + currentLang.toUpperCase());
+sections.push("KURT AI (" + currentLang.toUpperCase() + ")");
 if (brainText) {
 sections.push(brainText);
 }
