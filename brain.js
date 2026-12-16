@@ -37,6 +37,15 @@ return null;
 return { expr: rawExpr.trim(), value: value };
 }
 
+function extractNumbers(query) {
+const matches = String(query || "").match(/-?\d+(?:[.,]\d+)?/g) || [];
+return matches.map(function(n) {
+return Number(n.replace(",", "."));
+}).filter(function(num) {
+return Number.isFinite(num);
+});
+}
+
 function classifyDomain(query) {
 const low = String(query || "").toLowerCase();
 if (
@@ -50,6 +59,7 @@ low.includes("denklem") ||
 low.includes("sayı") ||
 low.includes("geometri") ||
 low.includes("matematik") ||
+low.includes("net") ||
 low.includes("soru")
 ) {
 return "math-logic";
@@ -63,7 +73,8 @@ low.includes("css") ||
 low.includes("javascript") ||
 low.includes("python") ||
 low.includes("algoritma") ||
-low.includes("fonksiyon")
+low.includes("fonksiyon") ||
+low.includes("döngü")
 ) {
 return "code-debug";
 }
@@ -75,31 +86,35 @@ low.includes("voltaj") ||
 low.includes("akım") ||
 low.includes("mesafe") ||
 low.includes("röle") ||
-low.includes("sürücü")
+low.includes("sürücü") ||
+low.includes("pin") ||
+low.includes("modül")
 ) {
 return "hardware-logic";
 }
 return "general-synthesis";
 }
 
-function buildSimilarProblem(domain) {
+function buildSimilarProblem(domain, nums) {
+const firstNum = nums.length > 0 ? nums[0] : 24;
+const secondNum = nums.length > 1 ? nums[1] : 6;
 if (domain === "math-logic") {
 return [
-"Benzer Soru Şablonu: Bir öğrenci her gün düzenli olarak 24 soru çözüyor ve her 3 yanlışta 1 doğru düşecek şekilde net hesabı yapıyor.",
-"Eğer öğrenci 15 doğru ve 6 yanlış yaparsa neti 15 - (6 / 3) = 13 olur.",
-"Benzer kalıpta önce verilen toplam adet veya oran belirlenir, ardından birim dönüşümü yapılıp tek adımda sonuca gidilir."
+"Benzer Soru Şablonu: Bir öğrenci her gün düzenli olarak " + firstNum + " soru çözüyor ve her " + Math.max(2, Math.abs(Math.round(secondNum || 3))) + " yanlışta 1 doğru düşecek şekilde net hesabı yapıyor.",
+"Benzer kalıpta önce verilen toplam adet veya oran belirlenir, ardından işlem önceliği korunarak birim dönüşümü yapılır.",
+"Ardından bulunan sonuç başlangıç koşuluna yerleştirilip çelişki olup olmadığı kontrol edilir."
 ].join("\n");
 }
 if (domain === "code-debug") {
 return [
 "Benzer Problem Şablonu: Bir listedeki bozuk veya boş kayıtları ayıklarken doğrudan işlemek yerine önce geçerli veriyi filtreleyip sonra dönüştürmek hatayı azaltır.",
-"Eğer dizi boş gelirse erken çıkış yapmak veya varsayılan değer döndürmek tanımsız okuma hatalarını önler."
+"Girdi boş veya beklenmeyen tipte geldiğinde erken kontrol yapmak tanımsız okuma ve çalışma zamanı hatalarını önler."
 ].join("\n");
 }
 if (domain === "hardware-logic") {
 return [
-"Benzer Problem Şablonu: Bir çıkış hattı tetiklenmediğinde önce güç ve ortak toprak (GND) bağlantısı, sonra sinyal pini ve son olarak kontrol koşulu sırayla test edilir.",
-"Her katmanı tek tek doğrulamak arızanın sensörde mi, kabloda mı yoksa kod koşulunda mı olduğunu netleştirir."
+"Benzer Problem Şablonu: Bir çıkış hattı tetiklenmediğinde önce güç ve ortak toprak bağlantısı, sonra sinyal pini ve son olarak kontrol koşulu sırayla test edilir.",
+"Her katmanı tek tek doğrulamak arızanın sensörde mi, kabloda mı yoksa koşul mantığında mı olduğunu netleştirir."
 ].join("\n");
 }
 return [
@@ -111,23 +126,25 @@ function buildStepGuide(domain, elevated) {
 if (domain === "math-logic") {
 const base = [
 "1. Adım: Sorudaki verilen sayıları, birimleri ve istenen büyüklüğü ayrı ayrı yaz.",
-"2. Adım: Benzer bir sayısal örnekle kurguyu test et ve oran/ilişkiyi kur.",
+"2. Adım: Benzer bir sayısal örnekle kurguyu test et ve oran veya ilişkiyi kur.",
 "3. Adım: İşlemleri parantez ve işlem önceliğine göre sırayla uygula.",
 "4. Adım: Bulduğun sonucu başlangıç koşuluna koyarak sağlama yap."
 ];
 if (elevated) {
-base.push("5. Adım (Derin Doğrulama): Alternatif çözüm yolunu karşılaştır ve çeldirici şıkların hangi hata tipinden doğduğunu not et.");
+base.push("5. Adım: Alternatif çözüm yolunu karşılaştır ve çeldirici şıkların hangi hata tipinden doğduğunu not et.");
+base.push("6. Adım: Sınır değerleri (sıfır, eşitlik, büyüklük sıralaması) test ederek kuralın genelliğini doğrula.");
 }
 return base;
 }
 if (domain === "code-debug") {
 const base = [
 "1. Adım: Beklenen çıktı ile oluşan çıktıyı net biçimde karşılaştır.",
-"2. Adım: Girdi değerlerini, null/boş durumları ve tip dönüşümlerini kontrol et.",
+"2. Adım: Girdi değerlerini, boş durumları ve tip dönüşümlerini kontrol et.",
 "3. Adım: En küçük çalışan parçayı izole edip adımı tek tek doğrula."
 ];
 if (elevated) {
-base.push("4. Adım (Derin Doğrulama): Yan etkileri, bellek/zaman karmaşıklığını ve tekrarlanan mantığı sadeleştir.");
+base.push("4. Adım: Yan etkileri, tekrarlanan mantığı ve bellek/işlem akışını sadeleştir.");
+base.push("5. Adım: Değişiklik sonrası tüm temel akışı baştan sona tekrar çalıştır.");
 }
 return base;
 }
@@ -138,7 +155,8 @@ const base = [
 "3. Adım: Çıkış yükünün çalışma sınırını kontrol et."
 ];
 if (elevated) {
-base.push("4. Adım (Derin Doğrulama): Parazit, gecikme süresi ve sürekli çalışma kararlılığını test et.");
+base.push("4. Adım: Parazit, gecikme süresi ve sürekli çalışma kararlılığını test et.");
+base.push("5. Adım: Bağlantı gevşekliği ve ani akım çekişlerine karşı koruma koşullarını gözden geçir.");
 }
 return base;
 }
@@ -148,7 +166,8 @@ const base = [
 "3. Adım: Sonucu kısa ve net bir özetle bağla."
 ];
 if (elevated) {
-base.push("4. Adım (Derin Doğrulama): Eksik kalan varsayımları ve farklı kullanım senaryolarını listele.");
+base.push("4. Adım: Eksik kalan varsayımları ve farklı kullanım senaryolarını listele.");
+base.push("5. Adım: Elde edilen çıkarımı pratik bir uygulama adımına dönüştür.");
 }
 return base;
 }
@@ -165,23 +184,39 @@ if (domain === "code-debug") {
 return "Zincirin halkalarını tek tek kontrol etmeye benzer; kopuk halka bulunup birleştiğinde sistem akıcı çalışır.";
 }
 if (domain === "hardware-logic") {
-return "Su borusu hattına benzer; basınç (gerilim), debi (akım) ve vana (anahtar/kontrol) dengeli olduğunda akış kesilmez.";
+return "Su borusu hattına benzer; gerilim basınç gibi, akım debi gibi, kontrol hattı ise vana gibi davranır.";
 }
 return "Karmaşık bir bütünü anlamlı parçalara bölmek, büyük bir yapıyı sağlam temelle adım adım kurmaya benzer.";
+}
+
+function buildNumberSummary(nums) {
+if (!nums || nums.length === 0) {
+return "";
+}
+const sum = nums.reduce(function(acc, val) {
+return acc + val;
+}, 0);
+const avg = sum / nums.length;
+return "Sayısal Girdi Özeti: " + nums.length + " sayı | Toplam: " + sum + " | Ortalama: " + Number(avg.toFixed(4));
 }
 
 function reasonAboutQuery(query, researchSummary, elevated, mediaSummary) {
 const q = String(query || "").trim();
 const domain = classifyDomain(q);
 const mathRes = detectMathExpression(q);
+const nums = extractNumbers(q);
 const steps = buildStepGuide(domain, Boolean(elevated));
-const similarBlock = buildSimilarProblem(domain);
+const similarBlock = buildSimilarProblem(domain, nums);
 const analogyText = buildAnalogy(q, domain);
+const numSummary = buildNumberSummary(nums);
 const lines = [];
 
 lines.push("Çözüm Alanı: " + domain);
 if (mathRes) {
 lines.push("Doğrudan Matematik Çözümü: " + mathRes.expr + " = " + mathRes.value);
+}
+if (numSummary) {
+lines.push(numSummary);
 }
 if (researchSummary) {
 lines.push("Kaynak Özeti: " + researchSummary);
@@ -209,6 +244,7 @@ return lines.join("\n\n");
 window.KurtBrain = {
 reasonAboutQuery: reasonAboutQuery,
 safeEvalMath: safeEvalMath,
-classifyDomain: classifyDomain
+classifyDomain: classifyDomain,
+extractNumbers: extractNumbers
 };
 })();
