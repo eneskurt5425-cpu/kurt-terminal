@@ -17,7 +17,7 @@
 <canvas id="kurt-logo-modal" width="54" height="54"></canvas>
 <div>
 <h2>KURT AI — Dil Seçimi</h2>
-<p>Çalışmak istediğiniz dili seçin. Sohbet sırasında dil değiştirme komutu verebilirsiniz.</p>
+<p>Çalışmak istediğiniz ana dili seçin. Sohbet sırasında dil değiştirme komutu verebilirsiniz.</p>
 </div>
 </div>
 <select id="lang-select">
@@ -78,6 +78,11 @@
 <button id="toggle-test-builder-btn" class="btn-secondary" type="button">Test ve Analiz Paneli</button>
 <button id="toggle-connectors-studio-btn" class="btn-secondary" type="button">Bağlayıcılar Merkezi</button>
 <button id="open-sheet-btn" class="btn-secondary" type="button">E-Tablo ve CSV Editörü</button>
+<button id="toggle-olympiad-btn" class="btn-secondary" type="button">Olimpiyat &amp; LGS Laboratuvarı</button>
+<button id="toggle-circuits-btn" class="btn-secondary" type="button">Devre &amp; Sensör Hesaplayıcı</button>
+<button id="toggle-planner-btn" class="btn-secondary" type="button">Planlayıcı &amp; Odak Sayacı</button>
+<button id="toggle-translator-btn" class="btn-secondary" type="button">Çok Dilli Çeviri &amp; Sözlük</button>
+<button id="toggle-exporter-btn" class="btn-secondary" type="button">Rapor &amp; Yedek Merkezi</button>
 <button id="open-auth-btn" class="btn-ghost" type="button">Hesap / Giriş</button>
 </div>
 
@@ -250,6 +255,126 @@ Foto / Video Yükle (Sınırsız)
 </div>
 </section>
 
+<section id="olympiad-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>Olimpiyat ve LGS Soru Strateji Laboratuvarı</h3>
+<div class="options-inputs">
+<select id="oly-exam-select">
+<option value="LGS">LGS Matematik</option>
+<option value="TUBITAK">TÜBİTAK Ortaokul</option>
+<option value="UAMO">UAMO</option>
+<option value="ADAMAT">ADAMAT</option>
+<option value="KANGURU">Kanguru Matematik</option>
+<option value="TML">Türkiye Matematik Ligi</option>
+</select>
+<select id="oly-topic-select">
+<option value="sayilar">Sayı Teorisi &amp; Basamak</option>
+<option value="cebirsel">Denklem &amp; Özdeşlik</option>
+<option value="geometri">Geometri &amp; Simetri</option>
+<option value="kombinatorik">Sayma, Olasılık &amp; Mantık</option>
+</select>
+<input id="oly-correct-input" type="number" min="0" placeholder="Doğru">
+<input id="oly-wrong-input" type="number" min="0" placeholder="Yanlış">
+<input id="oly-blank-input" type="number" min="0" placeholder="Boş">
+<input id="oly-time-input" type="number" min="1" placeholder="Süre (dk)">
+</div>
+<div class="test-btn-row">
+<button id="oly-analyze-btn" class="btn-primary" type="button">Performans ve Strateji Üret</button>
+<button id="oly-hint-btn" class="btn-secondary" type="button">Konu İpucu ve Benzer Soru</button>
+<button id="close-olympiad-btn" class="btn-ghost" type="button">Kapat</button>
+</div>
+<div id="oly-output-box" class="info-box">Sınav ve konu seçip analiz başlatın.</div>
+</div>
+</section>
+
+<section id="circuits-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>Devre, Direnç, Gerilim Bölücü ve PWM Hesaplayıcı</h3>
+<div class="options-inputs">
+<input id="circ-vin-input" type="number" step="any" placeholder="Kaynak Gerilimi Vin (V)">
+<input id="circ-r1-input" type="number" step="any" placeholder="Direnç R1 (Ohm)">
+<input id="circ-r2-input" type="number" step="any" placeholder="Direnç R2 (Ohm)">
+<input id="circ-duty-input" type="number" min="0" max="100" placeholder="PWM Duty Cycle (%)">
+<select id="circ-mcu-select">
+<option value="ESP32">ESP32 (3.3V Lojik)</option>
+<option value="Arduino Uno">Arduino Uno (5V Lojik)</option>
+<option value="Arduino Nano">Arduino Nano (5V Lojik)</option>
+<option value="Deneyap Kart">Deneyap Kart (3.3V Lojik)</option>
+</select>
+<input id="circ-sensor-input" type="text" placeholder="Sensör / Sürücü (Örn: LD2410 / L298N / Step)">
+</div>
+<div class="test-btn-row">
+<button id="circ-calc-btn" class="btn-primary" type="button">Devre Değerlerini Hesapla</button>
+<button id="circ-check-btn" class="btn-secondary" type="button">Lojik Uyum ve Pin Kontrolü</button>
+<button id="close-circuits-btn" class="btn-ghost" type="button">Kapat</button>
+</div>
+<div id="circ-output-box" class="info-box">Gerilim bölücü, seri eşdeğer direnç ve PWM hesaplamaya hazır.</div>
+</div>
+</section>
+
+<section id="planner-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>Çalışma Planlayıcı ve Odak Sayacı</h3>
+<div class="options-inputs">
+<input id="plan-task-input" type="text" placeholder="Görev veya hedef adı">
+<select id="plan-priority-select">
+<option value="Yüksek">Öncelik: Yüksek</option>
+<option value="Orta">Öncelik: Orta</option>
+<option value="Düşük">Öncelik: Düşük</option>
+</select>
+<input id="plan-minutes-input" type="number" min="1" max="180" value="25" placeholder="Odak süresi (dk)">
+<button id="plan-add-btn" class="btn-primary" type="button">Görev Ekle</button>
+</div>
+<div class="test-btn-row">
+<button id="plan-timer-start-btn" class="btn-secondary" type="button">Sayacı Başlat</button>
+<button id="plan-timer-reset-btn" class="btn-ghost" type="button">Sıfırla</button>
+<button id="close-planner-btn" class="btn-ghost" type="button">Kapat</button>
+</div>
+<div id="plan-timer-display" class="info-box">Odak Sayacı: 25:00</div>
+<ul id="plan-tasks-list" class="mini-list"></ul>
+</div>
+</section>
+
+<section id="translator-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>Çok Dilli İfade ve Terim Rehberi</h3>
+<textarea id="tr-source-input" rows="2" placeholder="Açıklanacak veya çevrilecek metin..."></textarea>
+<div class="options-inputs">
+<select id="tr-target-select">
+<option value="en">Hedef: English</option>
+<option value="de">Hedef: Deutsch</option>
+<option value="fr">Hedef: Français</option>
+<option value="es">Hedef: Español</option>
+<option value="ar">Hedef: العربية</option>
+<option value="ru">Hedef: Русский</option>
+<option value="ja">Hedef: 日本語</option>
+<option value="zh">Hedef: 中文</option>
+<option value="ko">Hedef: 한국어</option>
+<option value="az">Hedef: Azərbaycan</option>
+</select>
+<button id="tr-run-btn" class="btn-primary" type="button">Dil Komutu ve Rehber Üret</button>
+</div>
+<div class="test-btn-row">
+<button id="tr-apply-lang-btn" class="btn-secondary" type="button">Arayüz Dilini Bu Dile Al</button>
+<button id="close-translator-btn" class="btn-ghost" type="button">Kapat</button>
+</div>
+<div id="tr-output-box" class="info-box">Metin girip dil rehberi oluşturabilirsiniz.</div>
+</div>
+</section>
+
+<section id="exporter-studio" class="test-studio hidden">
+<div class="test-creator">
+<h3>Çalışma Alanı Rapor ve Yedek Merkezi</h3>
+<div class="test-btn-row">
+<button id="exp-build-btn" class="btn-primary" type="button">Özet Rapor Oluştur</button>
+<button id="exp-download-md-btn" class="btn-secondary" type="button">Markdown İndir</button>
+<button id="exp-download-json-btn" class="btn-secondary" type="button">JSON Yedek İndir</button>
+<button id="close-exporter-btn" class="btn-ghost" type="button">Kapat</button>
+</div>
+<textarea id="exp-preview-area" rows="5" placeholder="Oluşturulan özet rapor burada görüntülenir..."></textarea>
+</div>
+</section>
+
 <section id="chat-feed" class="chat-feed" aria-live="polite"></section>
 
 <div class="quick-prompts-bar">
@@ -276,6 +401,11 @@ Foto / Video Yükle (Sınırsız)
 <script src="connectors.js"></script>
 <script src="tests.js"></script>
 <script src="vip.js"></script>
+<script src="olympiad.js"></script>
+<script src="circuits.js"></script>
+<script src="planner.js"></script>
+<script src="translator.js"></script>
+<script src="exporter.js"></script>
 <script src="app.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
@@ -294,6 +424,28 @@ window.KurtOnVoicePhrase(promptText);
 }
 }
 });
+});
+const drawerPairs = [
+["toggle-olympiad-btn", "olympiad-studio", "close-olympiad-btn"],
+["toggle-circuits-btn", "circuits-studio", "close-circuits-btn"],
+["toggle-planner-btn", "planner-studio", "close-planner-btn"],
+["toggle-translator-btn", "translator-studio", "close-translator-btn"],
+["toggle-exporter-btn", "exporter-studio", "close-exporter-btn"]
+];
+drawerPairs.forEach(function(pair) {
+const openBtn = document.getElementById(pair[0]);
+const panel = document.getElementById(pair[1]);
+const closeBtn = document.getElementById(pair[2]);
+if (openBtn && panel) {
+openBtn.addEventListener("click", function() {
+panel.classList.toggle("hidden");
+});
+}
+if (closeBtn && panel) {
+closeBtn.addEventListener("click", function() {
+panel.classList.add("hidden");
+});
+}
 });
 });
 </script>
