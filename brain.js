@@ -1,21 +1,43 @@
 (function() {
+const responseCache = new Map();
+const CACHE_LIMIT = 200;
+
+function cacheGetOrCompute(key, computeFn) {
+try {
+if (responseCache.has(key)) {
+return responseCache.get(key);
+}
+const out = computeFn();
+if (responseCache.size >= CACHE_LIMIT) {
+const firstKey = responseCache.keys().next().value;
+responseCache.delete(firstKey);
+}
+responseCache.set(key, out);
+return out;
+} catch (err) {
+return computeFn();
+}
+}
+
 function safeEvalMath(expr) {
-const normalized = String(expr || "")
+try {
+const cleaned = String(expr || "")
 .replace(/,/g, ".")
 .replace(/\^/g, "**")
+.replace(/×/g, "*")
+.replace(/÷/g, "/")
 .replace(/[^0-9+\-*/().\s*]/g, "")
 .trim();
-if (!normalized || !/[0-9]/.test(normalized)) {
+if (!cleaned || !/[0-9]/.test(cleaned)) {
 return null;
 }
-if (!/^[0-9+\-*/().\s*]+$/.test(normalized)) {
+if (!/^[0-9+\-*/().\s*]+$/.test(cleaned)) {
 return null;
 }
-try {
-const fn = new Function("\"use strict\"; return (" + normalized + ");");
-const result = fn();
-if (typeof result === "number" && Number.isFinite(result)) {
-return result;
+const fn = new Function("\"use strict\"; return (" + cleaned + ");");
+const val = fn();
+if (typeof val === "number" && Number.isFinite(val)) {
+return Number(val.toFixed(6));
 }
 return null;
 } catch (err) {
@@ -23,228 +45,201 @@ return null;
 }
 }
 
-function detectMathExpression(query) {
-const cleaned = String(query || "").trim();
-const candidateMatch = cleaned.match(/[0-9][0-9+\-*/().^\s,]{1,90}[0-9]/);
-if (!candidateMatch) {
+function extractMath(text) {
+const raw = String(text || "").trim();
+const match = raw.match(/[0-9][0-9+\-*/().^×÷\s,]{1,100}[0-9]/);
+if (!match) {
 return null;
 }
-const rawExpr = candidateMatch[0];
-const value = safeEvalMath(rawExpr);
-if (value === null) {
+const expr = match[0];
+const answer = safeEvalMath(expr);
+if (answer === null) {
 return null;
 }
-return { expr: rawExpr.trim(), value: value };
+return { expr: expr.trim(), answer: answer };
 }
 
-function extractNumbers(query) {
-const matches = String(query || "").match(/-?\d+(?:[.,]\d+)?/g) || [];
-return matches.map(function(n) {
-return Number(n.replace(",", "."));
-}).filter(function(num) {
-return Number.isFinite(num);
+function extractNumbers(text) {
+const list = String(text || "").match(/-?\d+(?:[.,]\d+)?/g) || [];
+return list.map(function(item) {
+return Number(item.replace(",", "."));
+}).filter(function(n) {
+return Number.isFinite(n);
 });
 }
 
-function classifyDomain(query) {
+function detectTopic(query) {
 const low = String(query || "").toLowerCase();
-if (
-low.includes("oran") ||
-low.includes("orantı") ||
-low.includes("yüzde") ||
-low.includes("hız") ||
-low.includes("yol") ||
-low.includes("zaman") ||
-low.includes("denklem") ||
-low.includes("sayı") ||
-low.includes("geometri") ||
-low.includes("matematik") ||
-low.includes("net") ||
-low.includes("soru")
-) {
-return "math-logic";
+if (low.includes("3d") || low.includes("küp") || low.includes("piramit") || low.includes("modelleme") || low.includes("fusion")) {
+return "3d-modeling";
 }
-if (
-low.includes("kod") ||
-low.includes("hata") ||
-low.includes("bug") ||
-low.includes("html") ||
-low.includes("css") ||
-low.includes("javascript") ||
-low.includes("python") ||
-low.includes("algoritma") ||
-low.includes("fonksiyon") ||
-low.includes("döngü")
-) {
-return "code-debug";
+if (low.includes("video") || low.includes("animasyon") || low.includes("sahne") || low.includes("render")) {
+return "video-synthesis";
 }
-if (
-low.includes("sensör") ||
-low.includes("motor") ||
-low.includes("devre") ||
-low.includes("voltaj") ||
-low.includes("akım") ||
-low.includes("mesafe") ||
-low.includes("röle") ||
-low.includes("sürücü") ||
-low.includes("pin") ||
-low.includes("modül")
-) {
-return "hardware-logic";
+if (low.includes("soru yaz") || low.includes("soru oluştur") || low.includes("sınav") || low.includes("lgs") || low.includes("olimpiyat")) {
+return "question-craft";
 }
-return "general-synthesis";
+if (low.includes("kod") || low.includes("yazılım") || low.includes("javascript") || low.includes("python") || low.includes("html") || low.includes("css") || low.includes("hata")) {
+return "software-engineering";
+}
+if (low.includes("araştır") || low.includes("nedir") || low.includes("kimdir") || low.includes("nasıl çalışır") || low.includes("bilgi")) {
+return "research-analysis";
+}
+if (low.includes("devre") || low.includes("sensör") || low.includes("motor") || low.includes("esp32") || low.includes("arduino")) {
+return "embedded-systems";
+}
+return "general-intelligence";
 }
 
-function buildSimilarProblem(domain, nums) {
-const firstNum = nums.length > 0 ? nums[0] : 24;
-const secondNum = nums.length > 1 ? nums[1] : 6;
-if (domain === "math-logic") {
-return [
-"Benzer Soru Şablonu: Bir öğrenci her gün düzenli olarak " + firstNum + " soru çözüyor ve her " + Math.max(2, Math.abs(Math.round(secondNum || 3))) + " yanlışta 1 doğru düşecek şekilde net hesabı yapıyor.",
-"Benzer kalıpta önce verilen toplam adet veya oran belirlenir, ardından işlem önceliği korunarak birim dönüşümü yapılır.",
-"Ardından bulunan sonuç başlangıç koşuluna yerleştirilip çelişki olup olmadığı kontrol edilir."
-].join("\n");
-}
-if (domain === "code-debug") {
-return [
-"Benzer Problem Şablonu: Bir listedeki bozuk veya boş kayıtları ayıklarken doğrudan işlemek yerine önce geçerli veriyi filtreleyip sonra dönüştürmek hatayı azaltır.",
-"Girdi boş veya beklenmeyen tipte geldiğinde erken kontrol yapmak tanımsız okuma ve çalışma zamanı hatalarını önler."
-].join("\n");
-}
-if (domain === "hardware-logic") {
-return [
-"Benzer Problem Şablonu: Bir çıkış hattı tetiklenmediğinde önce güç ve ortak toprak bağlantısı, sonra sinyal pini ve son olarak kontrol koşulu sırayla test edilir.",
-"Her katmanı tek tek doğrulamak arızanın sensörde mi, kabloda mı yoksa koşul mantığında mı olduğunu netleştirir."
-].join("\n");
-}
-return [
-"Benzer Durum Şablonu: Karmaşık bir konuyu çözmek için önce temel kuralı tek bir cümleyle kurmak, ardından günlük hayattan somut bir örnekle sınamak en kalıcı öğrenme yoludur."
-].join("\n");
-}
-
-function buildStepGuide(domain, elevated) {
-if (domain === "math-logic") {
-const base = [
-"1. Adım: Sorudaki verilen sayıları, birimleri ve istenen büyüklüğü ayrı ayrı yaz.",
-"2. Adım: Benzer bir sayısal örnekle kurguyu test et ve oran veya ilişkiyi kur.",
-"3. Adım: İşlemleri parantez ve işlem önceliğine göre sırayla uygula.",
-"4. Adım: Bulduğun sonucu başlangıç koşuluna koyarak sağlama yap."
-];
-if (elevated) {
-base.push("5. Adım: Alternatif çözüm yolunu karşılaştır ve çeldirici şıkların hangi hata tipinden doğduğunu not et.");
-base.push("6. Adım: Sınır değerleri (sıfır, eşitlik, büyüklük sıralaması) test ederek kuralın genelliğini doğrula.");
-}
-return base;
-}
-if (domain === "code-debug") {
-const base = [
-"1. Adım: Beklenen çıktı ile oluşan çıktıyı net biçimde karşılaştır.",
-"2. Adım: Girdi değerlerini, boş durumları ve tip dönüşümlerini kontrol et.",
-"3. Adım: En küçük çalışan parçayı izole edip adımı tek tek doğrula."
-];
-if (elevated) {
-base.push("4. Adım: Yan etkileri, tekrarlanan mantığı ve bellek/işlem akışını sadeleştir.");
-base.push("5. Adım: Değişiklik sonrası tüm temel akışı baştan sona tekrar çalıştır.");
-}
-return base;
-}
-if (domain === "hardware-logic") {
-const base = [
-"1. Adım: Besleme gerilimini ve ortak referans hattını doğrula.",
-"2. Adım: Girdi sinyalinin durumunu ve eşik değerini ölç.",
-"3. Adım: Çıkış yükünün çalışma sınırını kontrol et."
-];
-if (elevated) {
-base.push("4. Adım: Parazit, gecikme süresi ve sürekli çalışma kararlılığını test et.");
-base.push("5. Adım: Bağlantı gevşekliği ve ani akım çekişlerine karşı koruma koşullarını gözden geçir.");
-}
-return base;
-}
-const base = [
-"1. Adım: Konunun temel tanımını en sade cümleyle belirle.",
-"2. Adım: Benzer bir örnekle ana mantığı somutlaştır.",
-"3. Adım: Sonucu kısa ve net bir özetle bağla."
-];
-if (elevated) {
-base.push("4. Adım: Eksik kalan varsayımları ve farklı kullanım senaryolarını listele.");
-base.push("5. Adım: Elde edilen çıkarımı pratik bir uygulama adımına dönüştür.");
-}
-return base;
-}
-
-function buildAnalogy(query, domain) {
+function craftQuestion(query) {
 const low = String(query || "").toLowerCase();
-if (low.includes("hafıza") || low.includes("bellek") || low.includes("memory")) {
-return "Çalışma masası üzerindeki not defteri gibidir: sık kullanılan bilgi masada durur, arşivden gerektiğinde çekilir.";
+if (low.includes("geometri") || low.includes("alan") || low.includes("üçgen") || low.includes("dikdörtgen")) {
+return [
+"Soru (Geometri): Kenar uzunlukları 14 cm ve 9 cm olan dikdörtgen ile tabanı 12 cm, yüksekliği 10 cm olan üçgenin alanları karşılaştırılıyor.",
+"A) Dikdörtgenin alanı daha büyüktür",
+"B) Üçgenin alanı daha büyüktür",
+"C) İki şeklin alanı birbirine eşittir",
+"D) Verilen bilgilerle karşılaştırma yapılamaz",
+"Çözüm: Dikdörtgen alanı = 14 * 9 = 126 cm2; üçgen alanı = (12 * 10) / 2 = 60 cm2. Doğru yanıt: A."
+].join("\n");
 }
-if (domain === "math-logic") {
-return "Bir hedefi vururken önce rüzgâr ve mesafeyi ölçüp sonra nişan almaya benzer; doğru kurgu hatayı sıfıra yaklaştırır.";
+if (low.includes("oran") || low.includes("yüzde") || low.includes("karışım") || low.includes("hız")) {
+return [
+"Soru (Oran & Orantı): Sabit 72 km/sa hızla ilerleyen bir araç 2 saat 15 dakika yol alıyor. Aynı yolu 1 saat 30 dakikada tamamlamak için hızı kaç km/sa olmalıdır?",
+"A) 96",
+"B) 100",
+"C) 108",
+"D) 120",
+"Çözüm: Yol = 72 * 2.25 = 162 km. 1.5 saatte aynı yol için hız = 162 / 1.5 = 108 km/sa. Doğru yanıt: C."
+].join("\n");
 }
-if (domain === "code-debug") {
-return "Zincirin halkalarını tek tek kontrol etmeye benzer; kopuk halka bulunup birleştiğinde sistem akıcı çalışır.";
-}
-if (domain === "hardware-logic") {
-return "Su borusu hattına benzer; gerilim basınç gibi, akım debi gibi, kontrol hattı ise vana gibi davranır.";
-}
-return "Karmaşık bir bütünü anlamlı parçalara bölmek, büyük bir yapıyı sağlam temelle adım adım kurmaya benzer.";
+return [
+"Soru (Analitik Mantık): Ardışık dört çift tam sayının toplamı 100 ise bu sayıların en büyüğü ile en küçüğünün farkı kaçtır?",
+"A) 4",
+"B) 6",
+"C) 8",
+"D) 10",
+"Çözüm: Sayılar n, n+2, n+4, n+6 olsun. Toplam = 4n + 12 = 100 => 4n = 88 => n = 22. Sayılar 22, 24, 26, 28 olur; en büyük ile en küçük arasındaki fark 28 - 22 = 6'dır. Doğru yanıt: B."
+].join("\n");
 }
 
-function buildNumberSummary(nums) {
-if (!nums || nums.length === 0) {
-return "";
+function craftSoftware(query) {
+const low = String(query || "").toLowerCase();
+if (low.includes("python")) {
+return [
+"def analyze_numbers(items):",
+"    valid = [float(x) for x in items if isinstance(x, (int, float)) and not isinstance(x, bool)]",
+"    if not valid:",
+"        return {\"count\": 0, \"total\": 0.0, \"average\": 0.0}",
+"    total = sum(valid)",
+"    return {\"count\": len(valid), \"total\": round(total, 4), \"average\": round(total / len(valid), 4)}"
+].join("\n");
 }
-const sum = nums.reduce(function(acc, val) {
-return acc + val;
-}, 0);
-const avg = sum / nums.length;
-return "Sayısal Girdi Özeti: " + nums.length + " sayı | Toplam: " + sum + " | Ortalama: " + Number(avg.toFixed(4));
+if (low.includes("html") || low.includes("css")) {
+return [
+"<section class=\"kurt-panel\">",
+"  <header class=\"kurt-panel-head\">KURT AI Modül Kartı</header>",
+"  <div class=\"kurt-panel-body\">Sade, okunabilir ve genişletilebilir arayüz bloğu.</div>",
+"</section>"
+].join("\n");
+}
+return [
+"function kurtSafePipeline(inputList, mapperFn) {",
+"  try {",
+"    if (!Array.isArray(inputList)) return [];",
+"    const fn = typeof mapperFn === \"function\" ? mapperFn : function(v) { return v; };",
+"    return inputList.map(function(item) {",
+"      try { return fn(item); } catch (err) { return null;",
+"    }).filter(function(out) { return out !== null && out !== undefined; });",
+"  } catch (err) {",
+"    return [];",
+"  }",
+"}"
+].join("\n");
 }
 
-function reasonAboutQuery(query, researchSummary, elevated, mediaSummary) {
+function buildAnalogy(topic) {
+if (topic === "3d-modeling") {
+return "3D modelleme, üç boyutlu uzaydaki köşe noktalarını ışık ve perspektif kurallarıyla iki boyutlu ekrana iz düşürmeye benzer.";
+}
+if (topic === "video-synthesis") {
+return "Video üretimi, peş peşe akan karelerin zamana bağlı değişimiyle akıcı bir hareket algısı oluşturmaya benzer.";
+}
+if (topic === "software-engineering") {
+return "Sağlam yazılım, her parçası tek başına test edilebilir ve hata geldiğinde tüm sistemi devirmeden izole edebilen bir makine gibidir.";
+}
+if (topic === "question-craft") {
+return "İyi soru kurgusu, veriyi sadeleştiren ve çeldiricileri mantıksal adımlarla ayıklayan bir eleme süzgecine benzer.";
+}
+return "Etkili akıl yürütme, karmaşık bir hedefi önce ana yapı taşlarına ayırıp sonra adımları sırayla doğrulamaktır.";
+}
+
+function reasonAboutQuery(query, researchSummary, isVip, mediaSummary) {
 const q = String(query || "").trim();
-const domain = classifyDomain(q);
-const mathRes = detectMathExpression(q);
+if (!q) {
+return "Lütfen bir soru, komut veya konu girin.";
+}
+const cacheKey = (isVip ? "VIP|" : "STD|") + q + "|" + String(researchSummary || "").slice(0, 90);
+return cacheGetOrCompute(cacheKey, function() {
+const topic = detectTopic(q);
+const mathObj = extractMath(q);
 const nums = extractNumbers(q);
-const steps = buildStepGuide(domain, Boolean(elevated));
-const similarBlock = buildSimilarProblem(domain, nums);
-const analogyText = buildAnalogy(q, domain);
-const numSummary = buildNumberSummary(nums);
-const lines = [];
+const sections = [];
 
-lines.push("Çözüm Alanı: " + domain);
-if (mathRes) {
-lines.push("Doğrudan Matematik Çözümü: " + mathRes.expr + " = " + mathRes.value);
+sections.push("KURT AI • Geliştirici: Enes KURT | Konu: " + topic + (isVip ? " | Katman: VIP" : ""));
+
+if (mathObj) {
+sections.push("Matematik Hesabı: " + mathObj.expr + " = " + mathObj.answer);
 }
-if (numSummary) {
-lines.push(numSummary);
+
+if (nums.length > 0) {
+const sum = nums.reduce(function(a, b) { return a + b; }, 0);
+const avg = Number((sum / nums.length).toFixed(4));
+sections.push("Sayısal Veri Özeti: " + nums.length + " sayı | Toplam: " + Number(sum.toFixed(4)) + " | Ortalama: " + avg);
 }
+
 if (researchSummary) {
-lines.push("Kaynak Özeti: " + researchSummary);
-} else if (!mathRes) {
-lines.push("Ana Odak: '" + q + "' konusu için sade ve adım adım çözüm planı oluşturuldu.");
+sections.push("Araştırma Sentezi: " + researchSummary);
 }
 
-lines.push("Analoji: " + analogyText);
-lines.push(similarBlock);
-lines.push("Adım Adım Çözüm Rehberi:\n" + steps.join("\n"));
-
-if (elevated) {
-const wordCount = q.split(/\s+/).filter(Boolean).length;
-lines.push(
-"Derin İnceleme: Girdi " +
-wordCount +
-" kelime olarak işlendi; kenar durumlar ve alternatif adımlar eklendi." +
-(mediaSummary ? " Yüklü medya bağlamı (" + mediaSummary + ") dikkate alındı." : "")
-);
+if (topic === "question-craft") {
+sections.push(craftQuestion(q));
+} else if (topic === "software-engineering") {
+sections.push("Örnek Yazılım Kodu:\n" + craftSoftware(q));
+} else if (topic === "3d-modeling") {
+sections.push("3D Üretim Yönlendirmesi: Görsel ve Video Stüdyosu üzerinden 3D perspektif sahnesi oluşturabilir, sahne açıklamasını özelleştirebilirsin.");
+} else if (topic === "video-synthesis") {
+sections.push("Video Üretim Yönlendirmesi: Görsel ve Video Stüdyosu üzerinden süre (3, 6 veya 10 saniye) ve stil seçerek oynatılabilir video üretebilirsin.");
+} else if (topic === "embedded-systems") {
+sections.push("Gömülü Sistem Analizi: Ortak toprak (GND) bağlantısı, besleme kararlılığı, lojik gerilim uyumu ve sensör/sürücü eşik değerleri birlikte kontrol edilmelidir.");
 }
 
-return lines.join("\n\n");
+if (mediaSummary) {
+sections.push("Aktif Medya Bağlamı: " + mediaSummary);
+}
+
+sections.push("Analoji: " + buildAnalogy(topic));
+
+const steps = [
+"1. Adım: Girdideki ana hedefi, verilen değerleri ve istenen sonucu netleştir.",
+"2. Adım: İlgili kural, formül veya akış adımlarını sırayla uygula.",
+"3. Adım: Çıktının tutarlılığını kontrol et ve sade özet çıkar."
+];
+if (isVip) {
+steps.push("4. Adım (VIP Derin Analiz): Alternatif çözüm yolunu, kenar durumları ve hata önleme adımlarını ekle.");
+steps.push("5. Adım (VIP Uygulama): Elde edilen sonucu doğrudan proje, sınav veya kod akışına aktar.");
+}
+sections.push("Çözüm Adımları:\n" + steps.join("\n"));
+
+return sections.join("\n\n");
+});
 }
 
 window.KurtBrain = {
 reasonAboutQuery: reasonAboutQuery,
 safeEvalMath: safeEvalMath,
-classifyDomain: classifyDomain,
-extractNumbers: extractNumbers
+craftQuestion: craftQuestion,
+craftSoftware: craftSoftware,
+detectTopic: detectTopic
 };
 })();
