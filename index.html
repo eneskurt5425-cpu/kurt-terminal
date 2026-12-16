@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Enes KURT">
 <meta name="google-site-verification" content="zJvW9ofTq0VeNR20k9P96hkZHHM_pHQgmHOAanP6vyU" />
-<title>KURT AI — Kognitif Uyum ve Reaksiyon Terminali</title>
+<title>KURT AI — Kognitif Uyum ve Reaksiyon Terminali | Enes KURT</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="themes.css">
 </head>
@@ -17,7 +18,7 @@
 <canvas id="kurt-logo-modal" width="54" height="54"></canvas>
 <div>
 <h2>KURT AI — Dil Seçimi</h2>
-<p>Çalışmak istediğiniz ana dili seçin. Sohbet sırasında dil değiştirme ve kesintili sesli diyalog kullanabilirsiniz.</p>
+<p>Kurucu: Enes KURT. Çalışma dilini seçin; sohbet sırasında sesli veya yazılı olarak değiştirebilirsiniz.</p>
 </div>
 </div>
 <select id="lang-select">
@@ -42,7 +43,7 @@
 <div id="auth-modal" class="modal-backdrop hidden">
 <div class="modal-card">
 <h2>KURT AI Oturum Girişi</h2>
-<p>E-posta veya sosyal hesap ile oturum açın ya da hızlı oturum ile devam edin.</p>
+<p>E-posta ile oturum açın veya hızlı oturum ile devam edin.</p>
 <input id="auth-email-input" type="email" placeholder="E-posta adresiniz">
 <input id="auth-pass-input" type="password" placeholder="Şifre (isteğe bağlı)">
 <button id="email-login-btn" class="btn-primary" type="button">E-posta ile Giriş</button>
@@ -63,7 +64,7 @@
 <canvas id="kurt-logo-sidebar" width="46" height="46"></canvas>
 <div>
 <span class="brand-mark">KURT AI</span>
-<span class="brand-sub">Kognitif Uyum &amp; Reaksiyon Terminali</span>
+<span class="brand-sub">Kurucu: Enes KURT • Kognitif Terminal</span>
 </div>
 </div>
 <span id="tier-indicator-pill" class="tier-pill">Katman: Standart</span>
@@ -75,7 +76,7 @@
 <button id="voice-speak-btn" class="btn-secondary" type="button">Sesli Yanıt: Açık</button>
 <button id="screen-share-btn" class="btn-secondary" type="button">Ekran Paylaş</button>
 <button id="screen-snap-btn" class="btn-secondary" type="button">Ekran Karesi Analiz Et</button>
-<button id="toggle-media-studio-btn" class="btn-secondary" type="button">Görsel &amp; Video Stüdyo</button>
+<button id="toggle-media-studio-btn" class="btn-secondary" type="button">Görsel, 3D &amp; Video Stüdyo</button>
 <button id="toggle-test-builder-btn" class="btn-secondary" type="button">Test ve Analiz Paneli</button>
 <button id="toggle-connectors-studio-btn" class="btn-secondary" type="button">Bağlayıcılar Merkezi</button>
 <button id="open-sheet-btn" class="btn-secondary" type="button">E-Tablo ve CSV Editörü</button>
@@ -92,8 +93,8 @@
 <div id="live-voice-state" class="info-box">Canlı Ses: Hazır</div>
 <div id="live-voice-transcript" class="traits-box">Henüz sesli girdi alınmadı.</div>
 <select id="voice-select"></select>
-<label>Konuşma Hızı (0.6 - 1.8): <input id="voice-rate-input" type="number" step="0.05" min="0.6" max="1.8" value="1.02"></label>
-<label>Ses Tonu (0.5 - 1.8): <input id="voice-pitch-input" type="number" step="0.05" min="0.5" max="1.8" value="1.0"></label>
+<label>Konuşma Hızı: <input id="voice-rate-input" type="number" step="0.05" min="0.6" max="1.8" value="1.02"></label>
+<label>Ses Tonu: <input id="voice-pitch-input" type="number" step="0.05" min="0.5" max="1.8" value="1.0"></label>
 </div>
 
 <div class="panel-section">
@@ -122,14 +123,14 @@
 </div>
 
 <div id="core-control-panel" class="panel-section hidden">
-<h3>Çekirdek Kontrol</h3>
+<h3>VIP Sahip Kontrolü</h3>
 <label><input id="turbo-mode-toggle" type="checkbox" checked> Derin Akıl Yürütme Modu</label>
 <label><input id="analog-engine-toggle" type="checkbox" checked> Benzer Soru Çözüm Motoru</label>
 <label><input id="multi-site-toggle" type="checkbox" checked> Çoklu Kaynak Araştırma</label>
-<button id="run-diagnostic-btn" class="btn-secondary" type="button">Çekirdek Tanısı Çalıştır</button>
+<button id="run-diagnostic-btn" class="btn-secondary" type="button">VIP Tanısı Çalıştır</button>
 <div class="owner-add-row">
-<input id="new-owner-email" type="email" placeholder="Yeni yetkili e-posta">
-<button id="add-owner-btn" class="btn-primary" type="button">Ekle</button>
+<input id="new-owner-email" type="email" placeholder="VIP e-posta ekle veya çıkar">
+<button id="add-owner-btn" class="btn-primary" type="button">VIP Ekle</button>
 </div>
 <ul id="authorized-emails-list" class="mini-list"></ul>
 </div>
@@ -138,7 +139,7 @@
 <main class="workspace">
 <header class="topbar">
 <div id="status-strip">
-<span id="status-banner">Sistem Hazır • Kognitif Motor Aktif</span>
+<span id="status-banner">KURT AI Hazır • Kurucu: Enes KURT</span>
 <span id="active-user-badge">Oturum: Misafir</span>
 <span id="active-lang-badge">Dil: TR</span>
 <span id="live-clock-badge">--:--:--</span>
@@ -161,11 +162,11 @@ Foto / Video Yükle (Sınırsız)
 
 <section id="media-studio" class="test-studio hidden">
 <div class="test-creator">
-<h3>KURT AI Görsel ve Video Oluşturucu</h3>
-<input id="media-prompt-input" type="text" placeholder="Sahne, kavram veya görsel açıklaması">
+<h3>KURT AI Görsel, 3D ve Video Oluşturucu</h3>
+<input id="media-prompt-input" type="text" placeholder="3D sahne, görsel veya video açıklaması">
 <div class="options-inputs">
 <select id="media-style-select">
-<option value="wolf-crest">KURT AI Amblem &amp; Geometrik Sahne</option>
+<option value="wolf-crest">KURT AI 3D Amblem &amp; Sahne</option>
 <option value="blueprint">Mühendislik Şeması</option>
 <option value="aurora">Göz Yormayan Dalga &amp; Işık Akışı</option>
 <option value="diagram">Analiz &amp; Mantık Diyagramı</option>
@@ -177,8 +178,8 @@ Foto / Video Yükle (Sınırsız)
 </select>
 </div>
 <div class="test-btn-row">
-<button id="generate-image-btn" class="btn-primary" type="button">Görsel Oluştur</button>
-<button id="generate-video-btn" class="btn-secondary" type="button">Video Oluştur</button>
+<button id="generate-image-btn" class="btn-primary" type="button">Görsel / 3D Üret</button>
+<button id="generate-video-btn" class="btn-secondary" type="button">Video Üret</button>
 <button id="close-media-studio-btn" class="btn-ghost" type="button">Kapat</button>
 </div>
 <canvas id="kurt-gen-canvas" width="680" height="280" class="gen-canvas hidden"></canvas>
@@ -190,7 +191,7 @@ Foto / Video Yükle (Sınırsız)
 <div class="test-creator">
 <h3>Soru, Test ve Net Analiz Stüdyosu</h3>
 <div class="options-inputs">
-<input id="test-subject-input" type="text" placeholder="Ders / Bölüm (Örn: Matematik)">
+<input id="test-subject-input" type="text" placeholder="Ders / Bölüm">
 <input id="test-title-input" type="text" placeholder="Test başlığı">
 <input id="test-correct-input" type="number" min="0" placeholder="Doğru sayısı">
 <input id="test-wrong-input" type="number" min="0" placeholder="Yanlış sayısı">
@@ -262,7 +263,7 @@ Foto / Video Yükle (Sınırsız)
 <tbody>
 <tr>
 <td contenteditable="true">KURT AI</td>
-<td contenteditable="true">Modüler Çekirdek</td>
+<td contenteditable="true">Enes KURT Çekirdek</td>
 <td contenteditable="true">Aktif</td>
 </tr>
 </tbody>
@@ -317,7 +318,7 @@ Foto / Video Yükle (Sınırsız)
 <option value="Arduino Nano">Arduino Nano (5V Lojik)</option>
 <option value="Deneyap Kart">Deneyap Kart (3.3V Lojik)</option>
 </select>
-<input id="circ-sensor-input" type="text" placeholder="Sensör / Sürücü (Örn: LD2410 / L298N / Step)">
+<input id="circ-sensor-input" type="text" placeholder="Sensör / Sürücü">
 </div>
 <div class="test-btn-row">
 <button id="circ-calc-btn" class="btn-primary" type="button">Devre Değerlerini Hesapla</button>
@@ -395,13 +396,13 @@ Foto / Video Yükle (Sınırsız)
 
 <div class="quick-prompts-bar">
 <button class="quick-chip btn-ghost" data-prompt="komutlar" type="button">Komutları Göster</button>
-<button class="quick-chip btn-ghost" data-prompt="olimpiyat aç" type="button">Olimpiyat Paneli</button>
-<button class="quick-chip btn-ghost" data-prompt="devre aç" type="button">Devre Paneli</button>
+<button class="quick-chip btn-ghost" data-prompt="3d küp sahnesi çiz" type="button">3D Sahne</button>
+<button class="quick-chip btn-ghost" data-prompt="olimpiyat aç" type="button">Olimpiyat</button>
 <button class="quick-chip btn-ghost" data-prompt="zar at" type="button">Zar At</button>
 </div>
 
 <form id="prompt-form" class="composer">
-<textarea id="prompt-input" rows="2" placeholder="Soru sor, ekranı paylaş, sesli konuş veya 'medya stüdyosunu aç', 'not al: ...', 'zar at' gibi komut yaz..."></textarea>
+<textarea id="prompt-input" rows="2" placeholder="Soru sor, kod/soru/3D/video iste, ekran paylaş, sesli konuş veya komut yaz..."></textarea>
 <button id="send-prompt-btn" class="btn-primary" type="submit">Gönder</button>
 </form>
 </main>
@@ -417,6 +418,7 @@ Foto / Video Yükle (Sınırsız)
 <script src="connectors.js"></script>
 <script src="tests.js"></script>
 <script src="vip.js"></script>
+<script src="lgs_puan_hesaplama.js"></script>
 <script src="olympiad.js"></script>
 <script src="circuits.js"></script>
 <script src="planner.js"></script>
