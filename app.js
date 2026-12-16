@@ -37,7 +37,7 @@ document.body.removeAttribute("data-kurt-mode");
 }
 }
 
-function appendMessage(role, text) {
+function appendMessage(role, text, speakOptions) {
 const feed = document.getElementById("chat-feed");
 if (!feed) {
 return;
@@ -47,12 +47,19 @@ node.className = "msg msg-" + role;
 node.textContent = String(text || "");
 feed.appendChild(node);
 feed.scrollTop = feed.scrollHeight;
-if (window.KurtMemory) {
+
+if (window.KurtMemory && typeof window.KurtMemory.recordEntry === "function") {
 window.KurtMemory.recordEntry(role, text);
 window.KurtMemory.refreshUi();
 }
-if (role === "kurt" && window.KurtVoice && typeof window.KurtVoice.speak === "function") {
+
+const shouldSpeak = !(speakOptions && speakOptions.silent === true);
+if (role === "kurt" && shouldSpeak) {
+if (window.KurtLiveVoice && typeof window.KurtLiveVoice.speakUpdatedExplanation === "function") {
+window.KurtLiveVoice.speakUpdatedExplanation(text, currentLang);
+} else if (window.KurtVoice && typeof window.KurtVoice.speak === "function") {
 window.KurtVoice.speak(text, currentLang);
+}
 }
 }
 
@@ -81,6 +88,9 @@ const dict = {
 for (const key in dict) {
 if (low.includes(key) && (low.includes("dil") || low.includes("konuş") || low.includes("geç") || low.includes("speak"))) {
 currentLang = dict[key];
+if (window.KurtLiveVoice && typeof window.KurtLiveVoice.setLanguage === "function") {
+window.KurtLiveVoice.setLanguage(currentLang);
+}
 const badge = document.getElementById("active-lang-badge");
 if (badge) {
 badge.textContent = "Dil: " + currentLang.toUpperCase();
@@ -97,18 +107,39 @@ const low = String(text || "").toLowerCase();
 return low.includes("kim kurdu") || low.includes("kurucun") || low.includes("kim yaptı") || low.includes("who made") || low.includes("who created");
 }
 
-async function processUserPrompt(rawInput) {
+async function processUserPrompt(rawInput, interruptionMeta) {
+if (window.KurtLiveVoice && typeof window.KurtLiveVoice.interruptSpeechNow === "function") {
+window.KurtLiveVoice.interruptSpeechNow("Yeni girdi işleniyor");
+}
+
 const text = String(rawInput || "").trim();
 if (!text) {
 return;
 }
+
 syncElevatedUi();
-appendMessage("user", text);
+appendMessage("user", text, { silent: true });
 detectLanguageCommand(text);
 
 if (isCreatorQuestion(text)) {
 appendMessage("kurt", "Beni ENES KURT kurdu ve geliştirdi. Enes Kurt; hızlı üreten, olimpiyat disiplinine sahip, mühendislik ve yazılım mimarisine odaklanan vizyoner bir geliştiricidir.");
 return;
+}
+
+const lowText = text.toLowerCase();
+if (lowText.includes("ekran paylaş") || lowText.includes("ekranımı paylaş")) {
+if (window.KurtScreenVision && typeof window.KurtScreenVision.startOrToggleScreenShare === "function") {
+const res = await window.KurtScreenVision.startOrToggleScreenShare();
+appendMessage("kurt", res.active ? "Ekran paylaşımı açıldı. İstediğin an 'ekran karesi analiz et' diyerek görüntüyü inceletebilirsin." : "Ekran paylaşımı kapatıldı veya başlatılamadı.");
+return;
+}
+}
+
+if (lowText.includes("ekranı analiz") || lowText.includes("ekran karesi")) {
+if (window.KurtScreenVision && typeof window.KurtScreenVision.captureAndAnalyzeFrame === "function") {
+window.KurtScreenVision.captureAndAnalyzeFrame();
+return;
+}
 }
 
 if (window.KurtCommander && typeof window.KurtCommander.tryExecuteChatCommand === "function") {
@@ -119,11 +150,12 @@ return;
 }
 }
 
-updateStatus("Yanıt hazırlanıyor...");
+updateStatus("Yanıt güncelleniyor...");
 const elevated = Boolean(window.KurtVip && window.KurtVip.isVipActive());
 const memContext = window.KurtMemory ? window.KurtMemory.findRelevantContext(text) : "";
 const mediaContext = window.KurtMedia ? window.KurtMedia.getActiveContextSummary() : "";
 const connContext = window.KurtConnectors ? window.KurtConnectors.getActiveSummary() : "";
+const screenContext = window.KurtScreenVision ? window.KurtScreenVision.getSummary() : "";
 
 let researchResult = { summary: "", links: "" };
 if (window.KurtResearch && typeof window.KurtResearch.investigate === "function") {
@@ -137,8 +169,24 @@ researchResult = { summary: "", links: "" };
 const brainText = window.KurtBrain ? window.KurtBrain.reasonAboutQuery(text, researchResult.summary, elevated, mediaContext) : "";
 const sections = [];
 sections.push("KURT (" + currentLang.toUpperCase() + ")");
+
+if (interruptionMeta && interruptionMeta.mode) {
+sections.push("Canlı Güncelleme Modu: " + interruptionMeta.mode + (interruptionMeta.previousTopic ? " | Son Odak: " + interruptionMeta.previousTopic : ""));
+}
+
 if (brainText) {
 sections.push(brainText);
+}
+
+if (window.KurtMathOlympiadPro && typeof window.KurtMathOlympiadPro.analyzeOlympiadPrompt === "function") {
+const olyCalc = window.KurtMathOlympiadPro.analyzeOlympiadPrompt(text);
+if (olyCalc) {
+sections.push("Olimpiyat Sayı Analizi: EBOB=" + olyCalc.gcd + " | EKOK=" + olyCalc.lcm + (olyCalc.comb !== null ? " | Kombinasyon=" + olyCalc.comb : "") + (olyCalc.modPower !== null ? " | Mod Kalan=" + olyCalc.modPower : ""));
+}
+}
+
+if (screenContext) {
+sections.push("Ekran Bağlamı: " + screenContext);
 }
 if (mediaContext) {
 sections.push("Aktif Medya: " + mediaContext);
@@ -202,12 +250,15 @@ const exportMemBtn = document.getElementById("export-memory-btn");
 const calcNetBtn = document.getElementById("calc-net-btn");
 const saveNoteBtn = document.getElementById("save-note-btn");
 const voiceListenBtn = document.getElementById("voice-listen-btn");
-const voiceStopBtn = document.getElementById("voice-stop-btn");
+const screenShareBtn = document.getElementById("screen-share-btn");
 const turboToggle = document.getElementById("turbo-mode-toggle");
 
 if (langConfirmBtn && langSelect) {
 langConfirmBtn.addEventListener("click", function() {
 currentLang = langSelect.value;
+if (window.KurtLiveVoice && typeof window.KurtLiveVoice.setLanguage === "function") {
+window.KurtLiveVoice.setLanguage(currentLang);
+}
 const badge = document.getElementById("active-lang-badge");
 if (badge) {
 badge.textContent = "Dil: " + currentLang.toUpperCase();
@@ -292,6 +343,11 @@ updateStatus("Sohbet ekranı temizlendi.");
 }
 
 if (promptForm && promptInput) {
+promptInput.addEventListener("focus", function() {
+if (window.KurtLiveVoice && typeof window.KurtLiveVoice.interruptSpeechNow === "function") {
+window.KurtLiveVoice.interruptSpeechNow("Yazı yazılıyor");
+}
+});
 promptForm.addEventListener("submit", function(ev) {
 ev.preventDefault();
 const val = promptInput.value.trim();
@@ -539,15 +595,21 @@ updateStatus(turboToggle.checked ? "Derin Analiz Modu Aktif" : "Standart Analiz 
 });
 }
 
-if (voiceListenBtn && window.KurtVoice && typeof window.KurtVoice.startListening === "function") {
+if (voiceListenBtn) {
 voiceListenBtn.addEventListener("click", function() {
+if (window.KurtLiveVoice && typeof window.KurtLiveVoice.startLiveConversation === "function") {
+window.KurtLiveVoice.startLiveConversation(currentLang, function(phrase, meta) {
+processUserPrompt(phrase, meta);
+});
+} else if (window.KurtVoice && typeof window.KurtVoice.startListening === "function") {
 window.KurtVoice.startListening(currentLang);
+}
 });
 }
 
-if (voiceStopBtn && window.KurtVoice && typeof window.KurtVoice.stopSpeaking === "function") {
-voiceStopBtn.addEventListener("click", function() {
-window.KurtVoice.stopSpeaking();
+if (screenShareBtn && window.KurtScreenVision && typeof window.KurtScreenVision.startOrToggleScreenShare === "function") {
+screenShareBtn.addEventListener("click", function() {
+window.KurtScreenVision.startOrToggleScreenShare();
 });
 }
 });
