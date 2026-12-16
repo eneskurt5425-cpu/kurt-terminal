@@ -1,37 +1,37 @@
 (function() {
-let isListening = false;
-let autoSpeak = true;
-let recognition = null;
-let screenStream = null;
-function initSpeech() {
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SpeechRec) {
+let listening = false;
+let speakingEnabled = true;
+let speechRec = null;
+let displayStream = null;
+function buildRecognizer() {
+const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!Ctor) {
 return null;
 }
-const rec = new SpeechRec();
+const rec = new Ctor();
 rec.continuous = true;
 rec.interimResults = true;
 rec.lang = "tr-TR";
-rec.onresult = function(event) {
+rec.onresult = function(ev) {
 if (window.speechSynthesis && window.speechSynthesis.speaking) {
 window.speechSynthesis.cancel();
 if (window.KurtAppendMsg) {
 window.KurtAppendMsg("system", "Seni dinliyorum.");
 }
 }
-let finalTranscript = "";
-for (let i = event.resultIndex; i < event.results.length; i += 1) {
-if (event.results[i].isFinal) {
-finalTranscript += event.results[i][0].transcript;
+let transcript = "";
+for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+if (ev.results[i].isFinal) {
+transcript += ev.results[i][0].transcript;
 }
 }
-const clean = finalTranscript.trim();
-if (clean && window.KurtHandleVoiceInput) {
-window.KurtHandleVoiceInput(clean);
+const clean = transcript.trim();
+if (clean && window.KurtOnVoicePhrase) {
+window.KurtOnVoicePhrase(clean);
 }
 };
 rec.onend = function() {
-if (isListening) {
+if (listening) {
 try {
 rec.start();
 } catch (err) {
@@ -40,13 +40,13 @@ rec.start();
 };
 return rec;
 }
-function speak(text, langCode) {
-if (!autoSpeak || !window.speechSynthesis) {
+function speakText(text, langCode) {
+if (!speakingEnabled || !window.speechSynthesis) {
 return;
 }
 window.speechSynthesis.cancel();
-const utter = new SpeechSynthesisUtterance(text);
-const langMap = {
+const msg = new SpeechSynthesisUtterance(String(text || "").slice(0, 650));
+const locales = {
 tr: "tr-TR",
 en: "en-US",
 de: "de-DE",
@@ -61,69 +61,69 @@ it: "it-IT",
 pt: "pt-PT",
 az: "az-AZ"
 };
-utter.lang = langMap[langCode] || "tr-TR";
-utter.rate = 1.04;
-window.speechSynthesis.speak(utter);
+msg.lang = locales[langCode] || "tr-TR";
+msg.rate = 1.05;
+window.speechSynthesis.speak(msg);
 }
 document.addEventListener("DOMContentLoaded", function() {
 const listenBtn = document.getElementById("voice-listen-btn");
 const speakBtn = document.getElementById("voice-speak-btn");
-const screenBtn = document.getElementById("screen-share-btn");
-const preview = document.getElementById("screen-preview");
+const shareBtn = document.getElementById("screen-share-btn");
+const previewEl = document.getElementById("screen-preview");
 if (listenBtn) {
 listenBtn.addEventListener("click", function() {
-if (!recognition) {
-recognition = initSpeech();
+if (!speechRec) {
+speechRec = buildRecognizer();
 }
-if (!recognition) {
+if (!speechRec) {
 if (window.KurtAppendMsg) {
-window.KurtAppendMsg("system", "Tarayıcı ses tanıma desteği bulunamadı.");
+window.KurtAppendMsg("system", "Bu tarayıcıda ses tanıma desteklenmiyor.");
 }
 return;
 }
-isListening = !isListening;
-if (isListening) {
+listening = !listening;
+if (listening) {
 try {
-recognition.start();
+speechRec.start();
 listenBtn.textContent = "Sesli Dinleme: Açık";
 } catch (err) {
 }
 } else {
-recognition.stop();
+speechRec.stop();
 listenBtn.textContent = "Sesli Dinleme: Kapalı";
 }
 });
 }
 if (speakBtn) {
 speakBtn.addEventListener("click", function() {
-autoSpeak = !autoSpeak;
-if (!autoSpeak && window.speechSynthesis) {
+speakingEnabled = !speakingEnabled;
+if (!speakingEnabled && window.speechSynthesis) {
 window.speechSynthesis.cancel();
 }
-speakBtn.textContent = autoSpeak ? "Sesli Yanıt: Açık" : "Sesli Yanıt: Kapalı";
+speakBtn.textContent = speakingEnabled ? "Sesli Yanıt: Açık" : "Sesli Yanıt: Kapalı";
 });
 }
-if (screenBtn && preview) {
-screenBtn.addEventListener("click", async function() {
-if (screenStream) {
-screenStream.getTracks().forEach(function(t) {
-t.stop();
+if (shareBtn && previewEl) {
+shareBtn.addEventListener("click", async function() {
+if (displayStream) {
+displayStream.getTracks().forEach(function(tr) {
+tr.stop();
 });
-screenStream = null;
-preview.srcObject = null;
-preview.classList.add("hidden");
-screenBtn.textContent = "Ekran Paylaş";
+displayStream = null;
+previewEl.srcObject = null;
+previewEl.classList.add("hidden");
+shareBtn.textContent = "Ekran Paylaş";
 return;
 }
 try {
-screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-preview.srcObject = screenStream;
-preview.classList.remove("hidden");
-screenBtn.textContent = "Paylaşımı Durdur";
-screenStream.getVideoTracks()[0].addEventListener("ended", function() {
-screenStream = null;
-preview.classList.add("hidden");
-screenBtn.textContent = "Ekran Paylaş";
+displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+previewEl.srcObject = displayStream;
+previewEl.classList.remove("hidden");
+shareBtn.textContent = "Paylaşımı Durdur";
+displayStream.getVideoTracks()[0].addEventListener("ended", function() {
+displayStream = null;
+previewEl.classList.add("hidden");
+shareBtn.textContent = "Ekran Paylaş";
 });
 } catch (err) {
 }
@@ -131,6 +131,6 @@ screenBtn.textContent = "Ekran Paylaş";
 }
 });
 window.KurtVoice = {
-speak: speak
+speak: speakText
 };
 })();
