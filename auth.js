@@ -1,7 +1,7 @@
 (function() {
 const DEFAULT_OWNERS = ["eneskurt5425@gmail.com"];
-const OWNER_STORAGE_KEY = "kurt_authorized_emails_v1";
-const MEMORY_STORAGE_KEY = "kurt_auto_memory_v1";
+const OWNER_STORAGE_KEY = "kurt_authorized_emails_v2";
+const MEMORY_STORAGE_KEY = "kurt_auto_memory_v2";
 let authorizedEmails = loadAuthorizedEmails();
 let currentSession = {
 userLabel: "Misafir",
@@ -19,9 +19,13 @@ const parsed = JSON.parse(raw);
 if (!Array.isArray(parsed) || parsed.length === 0) {
 return DEFAULT_OWNERS.slice();
 }
-return parsed.map(function(e) {
+const normalized = parsed.map(function(e) {
 return String(e).trim().toLowerCase();
 });
+if (!normalized.includes("eneskurt5425@gmail.com")) {
+normalized.unshift("eneskurt5425@gmail.com");
+}
+return normalized;
 } catch (err) {
 return DEFAULT_OWNERS.slice();
 }
@@ -79,7 +83,7 @@ updateSessionBadge();
 }
 function loginSocial(provider) {
 currentSession = {
-userLabel: provider + " Üyesi",
+userLabel: provider + " Hesabı",
 email: "",
 isOwner: false
 };
@@ -94,6 +98,9 @@ isOwner: false
 updateSessionBadge();
 }
 function addAuthorizedEmail(email) {
+if (!currentSession.isOwner) {
+return;
+}
 const clean = String(email).trim().toLowerCase();
 if (!clean || !clean.includes("@")) {
 return;
@@ -108,13 +115,16 @@ return Boolean(currentSession.isOwner);
 }
 function saveMemoryItem(role, content) {
 try {
+if (role === "system") {
+return;
+}
 const existing = JSON.parse(localStorage.getItem(MEMORY_STORAGE_KEY) || "[]");
 existing.push({
 role: role,
 content: content,
 ts: Date.now()
 });
-localStorage.setItem(MEMORY_STORAGE_KEY, JSON.stringify(existing.slice(-200)));
+localStorage.setItem(MEMORY_STORAGE_KEY, JSON.stringify(existing.slice(-300)));
 } catch (err) {
 }
 }
@@ -128,7 +138,7 @@ for (let i = existing.length - 1; i >= 0; i -= 1) {
 const entryText = String(existing[i].content || "").toLowerCase();
 for (let j = 0; j < words.length; j += 1) {
 if (entryText.includes(words[j])) {
-return existing[i].content.slice(0, 120);
+return existing[i].content.slice(0, 140);
 }
 }
 }
