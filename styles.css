@@ -1,24 +1,27 @@
 :root {
---bg-deep: #0e1522;
---bg-surface: #151f30;
---bg-card: #1b273c;
+--bg-deep: #0d1420;
+--bg-surface: #141e2e;
+--bg-card: #1a263b;
 --text-main: #e6ecf5;
---text-muted: #9fb0c7;
+--text-muted: #9eb0c8;
 --accent-sage: #7ea89b;
 --accent-mist: #789fc4;
 --accent-sand: #c9b493;
 --accent-lav: #9b92c4;
 --border-soft: rgba(180, 198, 222, 0.14);
 }
-@keyframes kurtSoftShift {
+@keyframes kurtAmbientFlow {
 0% {
-background: radial-gradient(circle at 15% 20%, rgba(126, 168, 155, 0.16), transparent 45%), radial-gradient(circle at 85% 75%, rgba(120, 159, 196, 0.15), transparent 50%), #0e1522;
+background: radial-gradient(circle at 18% 22%, rgba(126, 168, 155, 0.15), transparent 46%), radial-gradient(circle at 82% 76%, rgba(120, 159, 196, 0.14), transparent 50%), #0d1420;
 }
-50% {
-background: radial-gradient(circle at 75% 25%, rgba(155, 146, 196, 0.15), transparent 48%), radial-gradient(circle at 25% 80%, rgba(201, 180, 147, 0.14), transparent 50%), #101827;
+33% {
+background: radial-gradient(circle at 74% 24%, rgba(155, 146, 196, 0.15), transparent 48%), radial-gradient(circle at 24% 78%, rgba(201, 180, 147, 0.13), transparent 50%), #0f1726;
+}
+66% {
+background: radial-gradient(circle at 52% 16%, rgba(120, 159, 196, 0.15), transparent 48%), radial-gradient(circle at 68% 82%, rgba(126, 168, 155, 0.14), transparent 50%), #0e1623;
 }
 100% {
-background: radial-gradient(circle at 15% 20%, rgba(126, 168, 155, 0.16), transparent 45%), radial-gradient(circle at 85% 75%, rgba(120, 159, 196, 0.15), transparent 50%), #0e1522;
+background: radial-gradient(circle at 18% 22%, rgba(126, 168, 155, 0.15), transparent 46%), radial-gradient(circle at 82% 76%, rgba(120, 159, 196, 0.14), transparent 50%), #0d1420;
 }
 }
 * {
@@ -35,7 +38,7 @@ min-height: 100vh;
 position: fixed;
 inset: 0;
 z-index: -1;
-animation: kurtSoftShift 26s ease-in-out infinite;
+animation: kurtAmbientFlow 28s ease-in-out infinite;
 }
 .hidden {
 display: none !important;
@@ -43,7 +46,7 @@ display: none !important;
 .modal-backdrop {
 position: fixed;
 inset: 0;
-background: rgba(8, 12, 20, 0.78);
+background: rgba(7, 11, 18, 0.8);
 display: flex;
 align-items: center;
 justify-content: center;
@@ -52,7 +55,7 @@ padding: 16px;
 }
 .modal-card {
 width: 100%;
-max-width: 420px;
+max-width: 430px;
 background: var(--bg-surface);
 border: 1px solid var(--border-soft);
 border-radius: 14px;
@@ -119,16 +122,16 @@ gap: 8px;
 }
 .app-shell {
 display: grid;
-grid-template-columns: 270px 1fr;
+grid-template-columns: 276px 1fr;
 min-height: 100vh;
 }
 .sidebar {
-background: rgba(21, 31, 48, 0.86);
+background: rgba(20, 30, 46, 0.88);
 border-right: 1px solid var(--border-soft);
 padding: 18px;
 display: flex;
 flex-direction: column;
-gap: 18px;
+gap: 16px;
 }
 .brand-box {
 display: flex;
@@ -136,9 +139,9 @@ flex-direction: column;
 gap: 4px;
 }
 .brand-mark {
-font-size: 1.45rem;
+font-size: 1.5rem;
 font-weight: 700;
-letter-spacing: 0.14em;
+letter-spacing: 0.16em;
 color: var(--accent-sand);
 }
 .brand-sub {
@@ -155,12 +158,13 @@ gap: 8px;
 .panel-section h3,
 .test-creator h3 {
 margin: 0 0 6px;
-font-size: 0.85rem;
+font-size: 0.84rem;
 color: var(--accent-mist);
 text-transform: uppercase;
 letter-spacing: 0.06em;
 }
 .connector-list label,
+.panel-section label,
 .opt-row {
 display: flex;
 align-items: center;
@@ -168,7 +172,8 @@ gap: 8px;
 font-size: 0.88rem;
 color: var(--text-main);
 }
-.connector-list input[type="checkbox"] {
+input[type="checkbox"],
+input[type="radio"] {
 width: auto;
 }
 .workspace {
@@ -183,7 +188,7 @@ align-items: center;
 flex-wrap: wrap;
 gap: 10px;
 padding: 12px 18px;
-background: rgba(21, 31, 48, 0.78);
+background: rgba(20, 30, 46, 0.8);
 border-bottom: 1px solid var(--border-soft);
 }
 #status-strip {
@@ -197,27 +202,35 @@ color: var(--text-muted);
 display: flex;
 gap: 8px;
 align-items: center;
+flex-wrap: wrap;
+}
+.screen-preview {
+max-height: 210px;
+width: 100%;
+object-fit: contain;
+background: #090e17;
+border-bottom: 1px solid var(--border-soft);
 }
 .media-tray {
 display: flex;
 gap: 8px;
 flex-wrap: wrap;
 padding: 8px 18px;
-background: rgba(27, 39, 60, 0.75);
+background: rgba(26, 38, 59, 0.78);
 border-bottom: 1px solid var(--border-soft);
 }
 .media-chip {
 font-size: 0.8rem;
 padding: 4px 10px;
 border-radius: 999px;
-background: rgba(155, 146, 196, 0.18);
+background: rgba(155, 146, 196, 0.2);
 color: var(--text-main);
 }
 .test-studio {
 padding: 14px 18px;
-background: rgba(21, 31, 48, 0.92);
+background: rgba(20, 30, 46, 0.94);
 border-bottom: 1px solid var(--border-soft);
-max-height: 46vh;
+max-height: 48vh;
 overflow-y: auto;
 }
 .test-creator,
@@ -237,6 +250,21 @@ display: flex;
 gap: 8px;
 flex-wrap: wrap;
 }
+.table-scroll {
+overflow-x: auto;
+}
+#kurt-sheet-table {
+width: 100%;
+border-collapse: collapse;
+background: var(--bg-card);
+}
+#kurt-sheet-table th,
+#kurt-sheet-table td {
+border: 1px solid var(--border-soft);
+padding: 8px 10px;
+text-align: left;
+min-width: 110px;
+}
 .q-card {
 padding: 10px;
 border-radius: 10px;
@@ -246,7 +274,7 @@ border: 1px solid var(--border-soft);
 .result-summary {
 padding: 10px;
 border-radius: 10px;
-background: rgba(126, 168, 155, 0.2);
+background: rgba(126, 168, 155, 0.22);
 font-weight: 600;
 }
 .result-item {
@@ -263,17 +291,17 @@ flex-direction: column;
 gap: 10px;
 }
 .msg {
-max-width: 78%;
+max-width: 80%;
 padding: 11px 14px;
 border-radius: 12px;
-line-height: 1.5;
+line-height: 1.55;
 font-size: 0.94rem;
 white-space: pre-wrap;
 }
 .msg-user {
 align-self: flex-end;
 background: rgba(120, 159, 196, 0.22);
-border: 1px solid rgba(120, 159, 196, 0.35);
+border: 1px solid rgba(120, 159, 196, 0.36);
 }
 .msg-kurt {
 align-self: flex-start;
@@ -290,7 +318,7 @@ background: transparent;
 display: flex;
 gap: 10px;
 padding: 14px 18px;
-background: rgba(21, 31, 48, 0.86);
+background: rgba(20, 30, 46, 0.88);
 border-top: 1px solid var(--border-soft);
 }
 .owner-add-row {
@@ -303,7 +331,7 @@ padding-left: 16px;
 font-size: 0.8rem;
 color: var(--text-muted);
 }
-@media (max-width: 820px) {
+@media (max-width: 840px) {
 .app-shell {
 grid-template-columns: 1fr;
 }
