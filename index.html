@@ -378,14 +378,14 @@ Foto / Video Yükle (Sınırsız)
 <section id="chat-feed" class="chat-feed" aria-live="polite"></section>
 
 <div class="quick-prompts-bar">
-<button class="quick-chip btn-ghost" data-prompt="Bir sayısal problemde doğru oranı ve sade çözüm adımlarını nasıl kurarım?" type="button">Soru Mantığı</button>
-<button class="quick-chip btn-ghost" data-prompt="Kod hatasını hızlıca bulmak ve temizlemek için adım adım kontrol listesi ver." type="button">Kod Hata Analizi</button>
-<button class="quick-chip btn-ghost" data-prompt="Sensör ve motor devresinde adım adım teşhis ve doğrulama yap." type="button">Devre &amp; Sensör</button>
-<button class="quick-chip btn-ghost" data-prompt="(48 + 12) * 3 / 6 işlemini adım adım çöz." type="button">İşlem Çözümü</button>
+<button class="quick-chip btn-ghost" data-prompt="komutlar" type="button">Komutları Göster</button>
+<button class="quick-chip btn-ghost" data-prompt="olimpiyat aç" type="button">Olimpiyat Paneli</button>
+<button class="quick-chip btn-ghost" data-prompt="devre aç" type="button">Devre Paneli</button>
+<button class="quick-chip btn-ghost" data-prompt="zar at" type="button">Zar At</button>
 </div>
 
 <form id="prompt-form" class="composer">
-<textarea id="prompt-input" rows="2" placeholder="Soru sorun, benzer soruyla çözüm isteyin, site araştırması yaptırın veya dil değiştirin..."></textarea>
+<textarea id="prompt-input" rows="2" placeholder="Soru sor veya 'medya stüdyosunu aç', 'not al: ...', 'zar at', 'rapor oluştur' gibi komut yaz..."></textarea>
 <button id="send-prompt-btn" class="btn-primary" type="submit">Gönder</button>
 </form>
 </main>
@@ -406,6 +406,7 @@ Foto / Video Yükle (Sınırsız)
 <script src="planner.js"></script>
 <script src="translator.js"></script>
 <script src="exporter.js"></script>
+<script src="commander.js"></script>
 <script src="app.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
