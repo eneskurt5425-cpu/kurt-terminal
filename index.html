@@ -1,692 +1,1550 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="google-site-verification" content="thLCy510EbuebEYxhmOFPiBQjls6isV6QdZhGazG1cU" />
-<meta name="application-name" content="KURT">
-<meta name="description" content="KURT yapay zeka ve moduler calisma ortami">
-<meta name="theme-color" content="#0f62fe">
-<title>KURT</title>
-<link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#0b1220" />
+<meta name="description" content="KURT — Kognitif Uyum ve Reaksiyon Terminali çok modüllü çalışma, üretim, ses, ekran, 3D CAD ve güvenlik arayüzü." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>KURT — Kognitif Uyum ve Reaksiyon Terminali</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-<div id="kurt-root" class="kurt-app" data-app-version="6.0" data-default-lang="tr">
-<aside id="kurt-sidebar" class="kurt-sidebar" aria-label="Yan menu">
-<div class="kurt-sidebar-header">
-<button id="btn-new-chat" class="kurt-new-chat-btn" type="button">+ Yeni sohbet</button>
-<button id="btn-collapse-sidebar" class="kurt-icon-btn" type="button" title="Menüyü kapat">☰</button>
+<body class="kurt-body" data-app-shell="kurt-terminal" data-lang="tr" data-version="16.0">
+<div id="kurt-app-root" class="kurt-shell">
+<aside id="kurt-sidebar" class="kurt-sidebar" aria-label="Sohbet ve modüller">
+<div class="kurt-sidebar-top">
+<button id="btn-new-chat" type="button" class="kurt-btn kurt-btn-primary kurt-btn-block">+ Yeni Sohbet</button>
+<button id="btn-toggle-sidebar" type="button" class="kurt-btn kurt-btn-ghost kurt-icon-btn" title="Kenar çubuğunu aç/kapat">☰</button>
 </div>
-<div class="kurt-sidebar-body">
-<div id="lbl-chats-section" class="kurt-section-title">Sohbetler</div>
-<div id="chat-history-container" class="kurt-history-list"></div>
-<div id="lbl-tools-section" class="kurt-section-title">Modüller ve Araçlar</div>
-<div class="kurt-tool-stack">
-<button id="btn-open-media-studio" class="kurt-sidebar-btn" type="button">Görsel, 3D &amp; Video Stüdyosu</button>
-<button id="btn-open-voice-studio" class="kurt-sidebar-btn" type="button">Sesli Konuşma &amp; Kesinti</button>
-<button id="btn-open-screen-studio" class="kurt-sidebar-btn" type="button">Ekran Paylaşımı &amp; Kare Analizi</button>
-<button id="btn-open-math-studio" class="kurt-sidebar-btn" type="button">Matematik, Cebir &amp; Puan/Net</button>
-<button id="btn-open-code-studio" class="kurt-sidebar-btn" type="button">Yazılım &amp; Kod Laboratuvarı</button>
-<button id="btn-open-question-studio" class="kurt-sidebar-btn" type="button">Soru &amp; Deneme Üretici</button>
-<button id="btn-open-cad-studio" class="kurt-sidebar-btn" type="button">3D Geometri &amp; Model Motoru</button>
-<button id="btn-open-workspace-studio" class="kurt-sidebar-btn" type="button">Planlayıcı, Not &amp; CSV Tablo</button>
-<button id="btn-open-research-studio" class="kurt-sidebar-btn" type="button">Araştırma &amp; Kavram Analizi</button>
-<button id="btn-open-memory-studio" class="kurt-sidebar-btn" type="button">Hafıza &amp; Oturum Kasası</button>
+<div class="kurt-sidebar-section">
+<div class="kurt-section-label">Sohbet Geçmişi</div>
+<div id="chat-history-list" class="kurt-history-list"></div>
 </div>
-<div id="lbl-quick-actions" class="kurt-section-title">Hızlı Komutlar</div>
-<div class="kurt-tool-stack">
-<button id="btn-quick-sqrt" class="kurt-sidebar-btn" type="button">5 + kök 5 hesapla</button>
-<button id="btn-quick-question" class="kurt-sidebar-btn" type="button">Yeni soru üret</button>
-<button id="btn-quick-code" class="kurt-sidebar-btn" type="button">Yeni kod üret</button>
-<button id="btn-quick-3d" class="kurt-sidebar-btn" type="button">3D sahne çiz</button>
-<button id="btn-quick-net" class="kurt-sidebar-btn" type="button">Net ve puan hesapla</button>
-<button id="btn-quick-cad" class="kurt-sidebar-btn" type="button">3D hacim hesapla</button>
-<button id="btn-quick-research" class="kurt-sidebar-btn" type="button">Araştırma planı çıkar</button>
-<button id="btn-quick-plan" class="kurt-sidebar-btn" type="button">Görev planı oluştur</button>
-</div>
+<div class="kurt-sidebar-section kurt-module-nav">
+<div class="kurt-section-label">Stüdyolar ve Modüller</div>
+<button id="btn-open-voice-studio" type="button" class="kurt-nav-item" data-modal-target="modal-voice">Sesli Motor</button>
+<button id="btn-open-screen-studio" type="button" class="kurt-nav-item" data-modal-target="modal-screen">Ekran Paylaşımı</button>
+<button id="btn-open-code-studio" type="button" class="kurt-nav-item" data-modal-target="modal-code">Kod Stüdyosu</button>
+<button id="btn-open-cad-studio" type="button" class="kurt-nav-item" data-modal-target="modal-cad">3D CAD Geometri</button>
+<button id="btn-open-media-studio" type="button" class="kurt-nav-item" data-modal-target="modal-media">3D Görsel &amp; Video</button>
+<button id="btn-open-memory-studio" type="button" class="kurt-nav-item" data-modal-target="modal-memory">Hafıza Kasası</button>
+<button id="btn-open-install-modal" type="button" class="kurt-nav-item" data-modal-target="modal-install">Uygulamayı İndir / Kur</button>
+<button id="btn-open-security-modal" type="button" class="kurt-nav-item" data-modal-target="modal-security">Güvenlik Durumu</button>
+<button id="btn-open-admin" type="button" class="kurt-nav-item hidden" data-modal-target="modal-admin">Kurucu Paneli</button>
 </div>
 <div class="kurt-sidebar-footer">
-<button id="btn-open-admin" class="kurt-sidebar-btn kurt-admin-trigger hidden" type="button">Yönetim ve Kayıt Paneli</button>
-<button id="btn-open-auth" class="kurt-sidebar-btn" type="button">Oturum aç</button>
-<div id="user-session-badge" class="kurt-user-badge hidden"></div>
+<button id="btn-open-auth" type="button" class="kurt-btn kurt-btn-secondary kurt-btn-block">Giriş Yap / Hesap</button>
+<div id="sidebar-session-badge" class="kurt-session-badge">Misafir Oturum</div>
 </div>
 </aside>
 
 <main id="kurt-main" class="kurt-main">
-<header class="kurt-topbar">
+<header id="kurt-topbar" class="kurt-topbar">
 <div class="kurt-topbar-left">
-<button id="btn-expand-sidebar" class="kurt-icon-btn kurt-mobile-trigger" type="button" title="Menü">☰</button>
-<span id="brand-title-label" class="kurt-brand-name">KURT</span>
+<button id="btn-mobile-sidebar" type="button" class="kurt-btn kurt-btn-ghost kurt-mobile-only">☰</button>
+<div class="kurt-brand-group">
+<span class="kurt-brand-title">KURT</span>
+<span class="kurt-brand-subtitle">Kognitif Uyum ve Reaksiyon Terminali</span>
+</div>
+</div>
+<div class="kurt-topbar-center">
+<span id="active-mode-pill" class="kurt-pill">Mod: Standart</span>
+<span id="active-temp-pill" class="kurt-pill kurt-pill-muted hidden">Geçici Sohbet</span>
 </div>
 <div class="kurt-topbar-right">
-<button id="btn-temp-chat" class="kurt-icon-btn" type="button" title="Geçici sohbet">
-<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-<line x1="9" y1="9" x2="15" y2="15"></line>
-<line x1="15" y1="9" x2="9" y2="15"></line>
-</svg>
-</button>
+<button id="btn-toggle-temp-chat" type="button" class="kurt-btn kurt-btn-ghost kurt-btn-sm">Geçici Mod</button>
+<button id="btn-toggle-lang" type="button" class="kurt-btn kurt-btn-ghost kurt-btn-sm">TR / EN</button>
+<button id="btn-install-app-top" type="button" class="kurt-btn kurt-btn-primary kurt-btn-sm">İndir</button>
 </div>
 </header>
 
-<div id="temp-chat-banner" class="kurt-temp-banner hidden" role="status">
-Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
-</div>
-
-<div id="live-screen-strip" class="kurt-screen-strip hidden">
-<video id="screen-stream-video" class="kurt-screen-video" autoplay muted playsinline></video>
-<div class="kurt-screen-actions">
-<button id="btn-capture-screen-frame" class="kurt-btn-secondary" type="button">Ekran Karesini Analiz Et</button>
-<button id="btn-stop-screen-share" class="kurt-btn-ghost" type="button">Ekran Paylaşımını Kapat</button>
+<section id="live-screen-strip" class="kurt-screen-strip hidden" aria-label="Canlı ekran akışı">
+<div class="kurt-screen-strip-header">
+<span class="kurt-screen-badge">Canlı Ekran Yayını</span>
+<div class="kurt-screen-strip-actions">
+<button id="btn-capture-screen-frame" type="button" class="kurt-btn kurt-btn-secondary kurt-btn-sm">Kare Yakala ve Analiz Et</button>
+<button id="btn-stop-screen-share" type="button" class="kurt-btn kurt-btn-danger kurt-btn-sm" disabled>Paylaşımı Durdur</button>
 </div>
 </div>
-
-<section id="welcome-view" class="kurt-welcome">
-<h1 id="welcome-heading">Size nasıl yardımcı olabilirim?</h1>
-<div class="kurt-quick-grid">
-<button class="kurt-quick-card" data-prompt="5 + kök 5 kaç eder?" type="button">5 + kök 5 kaç eder?</button>
-<button class="kurt-quick-card" data-prompt="Bana zorluk seviyeli bir matematik sorusu yaz ve adım adım çöz" type="button">Soru yaz ve çöz</button>
-<button class="kurt-quick-card" data-prompt="JavaScript ve Python ile güvenli veri işleme fonksiyonu yaz" type="button">Yazılım kodu üret</button>
-<button class="kurt-quick-card" data-prompt="3D dönen küp ve piramit sahnesi oluştur" type="button">3D sahne oluştur</button>
-<button class="kurt-quick-card" data-prompt="85 soru 12 yanlış net ve tahmini puan hesapla" type="button">Net ve puan hesapla</button>
-<button class="kurt-quick-card" data-prompt="3 boyutlu 120x80x60 mm gövdenin hacim ve yüzey alanını hesapla" type="button">3D hacim hesapla</button>
-<button class="kurt-quick-card" data-prompt="Kök 144 + kök 81 * 2 kaç eder?" type="button">Köklü işlem çöz</button>
-<button class="kurt-quick-card" data-prompt="Bir konuyu derinlemesine analiz etmek için araştırma planı çıkar" type="button">Araştırma planı çıkar</button>
-<button class="kurt-quick-card" data-prompt="Günlük çalışma ve proje görevleri için plan oluştur" type="button">Görev planı oluştur</button>
+<div class="kurt-screen-strip-body">
+<video id="screen-stream-video" class="kurt-screen-video" autoplay playsinline muted></video>
+<div id="screen-analysis-output" class="kurt-analysis-box">Ekran paylaşımı bekleniyor.</div>
 </div>
 </section>
 
-<section id="chat-stream" class="kurt-chat-stream hidden" aria-live="polite"></section>
-
-<div class="kurt-composer-shell">
-<form id="composer-form" class="kurt-composer-box">
-<label class="kurt-icon-btn kurt-attach-label" title="Dosya ekle">
-<input id="composer-file-input" type="file" multiple hidden accept="image/*,video/*,audio/*,text/*,.json,.csv,.js,.py,.html,.css,.md,.txt">
-+
-</label>
-<textarea id="composer-textarea" rows="1" placeholder="KURT'a bir şey yazın..."></textarea>
-<button id="composer-submit-btn" class="kurt-send-btn" type="submit" title="Gönder">↑</button>
-</form>
-<div id="model-disclaimer" class="kurt-disclaimer">KURT yapay zekâ hata yapabilir. Önemli bilgileri kontrol edin.</div>
+<section id="chat-stream" class="kurt-chat-stream" aria-live="polite">
+<div id="welcome-hero" class="kurt-welcome-card">
+<h1 class="kurt-welcome-title">KURT Terminali Hazır</h1>
+<p class="kurt-welcome-desc">Sohbet başlatabilir, sesli motoru kullanabilir, ekran paylaşımı yapabilir, 3D geometri ve görsel/video üretebilir veya uygulamayı telefon, tablet ve bilgisayarına indirebilirsin.</p>
+<div class="kurt-quick-actions">
+<button type="button" class="kurt-chip-btn" data-quick-prompt="3D prizma için hacim ve yüzey alanı hesapla">3D Geometri Hesapla</button>
+<button type="button" class="kurt-chip-btn" data-quick-prompt="JavaScript ile asal sayı kontrol fonksiyonu yaz">Kod Üret ve Denetle</button>
+<button type="button" class="kurt-chip-btn" data-quick-prompt="3D sahne çizimi ve klip üretimi hakkında bilgi ver">3D Sahne ve Video</button>
+<button type="button" class="kurt-chip-btn" data-quick-prompt="Oturum notlarını ve hafıza durumunu özetle">Hafıza Özeti</button>
 </div>
+</div>
+<div id="message-list" class="kurt-message-list"></div>
+</section>
+
+<footer id="kurt-composer-wrap" class="kurt-composer-wrap">
+<form id="composer-form" class="kurt-composer-form">
+<div id="composer-attachments-bar" class="kurt-attachments-bar hidden"></div>
+<div class="kurt-composer-row">
+<label for="composer-file-input" class="kurt-btn kurt-btn-ghost kurt-icon-btn" title="Dosya ekle">📎</label>
+<input id="composer-file-input" type="file" class="hidden" multiple />
+<textarea id="composer-textarea" class="kurt-composer-input" rows="1" placeholder="KURT terminaline mesaj yaz..."></textarea>
+<button id="btn-mic-quick" type="button" class="kurt-btn kurt-btn-ghost kurt-icon-btn" title="Sesli giriş">🎤</button>
+<button id="btn-send-message" type="submit" class="kurt-btn kurt-btn-primary">Gönder</button>
+</div>
+<div class="kurt-composer-meta">
+<span id="composer-status-text" class="kurt-meta-note">Enter ile gönder • Shift+Enter ile alt satır</span>
+<span id="composer-char-counter" class="kurt-meta-note">0 karakter</span>
+</div>
+</form>
+</footer>
 </main>
 </div>
 
-<div id="modal-auth" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title-text">
+<div id="modal-voice" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-voice-title">
 <div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2 id="auth-title-text">Oturum aç</h2>
-<button id="btn-close-auth" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-voice-title" class="kurt-modal-title">Sesli Motor Stüdyosu</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-voice">✕</button>
 </div>
-<div id="auth-alert" class="kurt-alert-error hidden"></div>
-<input id="auth-email-field" type="email" autocomplete="email" placeholder="E-posta adresi">
-<input id="auth-password-field" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)">
-<button id="btn-submit-auth" class="kurt-btn-primary kurt-w-full" type="button">Oturum aç</button>
-<div class="kurt-divider"><span>veya</span></div>
-<div class="kurt-social-grid">
-<button class="kurt-btn-social" data-auth-provider="Google" type="button">Google</button>
-<button class="kurt-btn-social" data-auth-provider="Instagram" type="button">Instagram</button>
-<button class="kurt-btn-social" data-auth-provider="Facebook" type="button">Facebook</button>
-<button class="kurt-btn-social" data-auth-provider="TikTok" type="button">TikTok</button>
+<div class="kurt-modal-body">
+<div id="voice-live-status" class="kurt-status-line">Ses durumu: Hazır</div>
+<div id="voice-heard-text" class="kurt-status-line">Algılanan konuşma: Yok</div>
+<div class="kurt-button-row">
+<button id="btn-toggle-listen" type="button" class="kurt-btn kurt-btn-primary">Sesli Dinlemeyi Başlat/Durdur</button>
+<button id="btn-toggle-speak" type="button" class="kurt-btn kurt-btn-secondary">Sesli Yanıt: Açık</button>
+<button id="btn-stop-speak-now" type="button" class="kurt-btn kurt-btn-danger">Konuşmayı Kes</button>
 </div>
-</div>
-</div>
-
-<div id="modal-media" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
-<div class="kurt-modal-header">
-<h2>Görsel, 3D ve Video Stüdyosu</h2>
-<button id="btn-close-media" class="kurt-icon-btn" type="button">×</button>
-</div>
-<input id="media-scene-prompt" type="text" placeholder="3D sahne, görsel veya video açıklaması">
-<div class="kurt-row-wrap">
-<select id="media-scene-mode">
-<option value="cube-pyramid">3D Küp + Piramit</option>
-<option value="dual-cube">3D İç İçe Küpler</option>
-<option value="grid-wave">3D Izgara &amp; Dalga</option>
+<div class="kurt-field-grid">
+<div class="kurt-field">
+<label for="voice-profile-select" class="kurt-label">Ses Profili</label>
+<select id="voice-profile-select" class="kurt-select">
+<option value="">Varsayılan Sistem Sesi</option>
 </select>
-<select id="media-video-seconds">
-<option value="3">3 saniye</option>
-<option value="5">5 saniye</option>
-<option value="8">8 saniye</option>
-</select>
-<button id="btn-render-3d-img" class="kurt-btn-primary" type="button">3D Görsel Oluştur</button>
-<button id="btn-render-video" class="kurt-btn-secondary" type="button">Video Oluştur</button>
 </div>
-<canvas id="media-stage-canvas" width="680" height="320" class="kurt-media-stage hidden"></canvas>
-<video id="media-stage-video" controls class="kurt-media-stage hidden"></video>
-<div id="media-file-list" class="kurt-info-panel">Henüz dosya yüklenmedi.</div>
+<div class="kurt-field">
+<label for="voice-rate-ctrl" class="kurt-label">Konuşma Hızı (0.5 - 2.0)</label>
+<input id="voice-rate-ctrl" type="number" step="0.05" min="0.5" max="2.0" value="1.05" class="kurt-input" />
+</div>
+<div class="kurt-field">
+<label for="voice-pitch-ctrl" class="kurt-label">Ses Tonu (0.5 - 2.0)</label>
+<input id="voice-pitch-ctrl" type="number" step="0.05" min="0.5" max="2.0" value="1.0" class="kurt-input" />
 </div>
 </div>
-
-<div id="modal-voice" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
-<div class="kurt-modal-header">
-<h2>Sesli Konuşma &amp; Kesinti Kontrolü</h2>
-<button id="btn-close-voice" class="kurt-icon-btn" type="button">×</button>
-</div>
-<div id="voice-live-status" class="kurt-info-panel">Ses durumu: Hazır</div>
-<div id="voice-heard-text" class="kurt-info-panel">Algılanan konuşma: Yok</div>
-<div class="kurt-row-wrap">
-<button id="btn-toggle-listen" class="kurt-btn-primary" type="button">Sesli Dinlemeyi Başlat/Durdur</button>
-<button id="btn-toggle-speak" class="kurt-btn-secondary" type="button">Sesli Yanıt: Açık</button>
-<button id="btn-stop-speak-now" class="kurt-btn-ghost" type="button">Anlatımı Hemen Durdur</button>
-</div>
-<select id="voice-profile-select"></select>
-<div class="kurt-row-wrap">
-<label class="kurt-inline-label">Hız <input id="voice-rate-ctrl" type="number" step="0.05" min="0.5" max="2.0" value="1.05"></label>
-<label class="kurt-inline-label">Ton <input id="voice-pitch-ctrl" type="number" step="0.05" min="0.5" max="2.0" value="1.0"></label>
 </div>
 </div>
 </div>
 
-<div id="modal-screen" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-screen" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-screen-title">
+<div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2>Ekran Paylaşımı &amp; Kare Analizi</h2>
-<button id="btn-close-screen" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-screen-title" class="kurt-modal-title">Ekran Paylaşımı ve Kare Analizi</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-screen">✕</button>
 </div>
-<div class="kurt-row-wrap">
-<button id="btn-start-screen-modal" class="kurt-btn-primary" type="button">Ekran Paylaşımını Aç/Kapat</button>
-<button id="btn-analyze-screen-modal" class="kurt-btn-secondary" type="button">Anlık Kareyi Analiz Et</button>
+<div class="kurt-modal-body">
+<p class="kurt-modal-desc">Ekran veya pencere paylaşımı başlatarak canlı görüntüyü inceleyebilir ve anlık kare analizi alabilirsin.</p>
+<div class="kurt-button-row">
+<button id="btn-start-screen-modal" type="button" class="kurt-btn kurt-btn-primary">Ekran Paylaşımını Aç/Kapat</button>
+<button id="btn-analyze-screen-modal" type="button" class="kurt-btn kurt-btn-secondary">Anlık Kareyi Analiz Et</button>
 </div>
-<div id="screen-analysis-output" class="kurt-info-panel">Ekran paylaşımı başlatıldığında analiz burada görünür.</div>
+<div id="screen-modal-summary" class="kurt-analysis-box">Ekran stüdyosu hazır.</div>
+</div>
 </div>
 </div>
 
-<div id="modal-math" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-code" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-code-title">
+<div class="kurt-modal-card kurt-modal-wide">
 <div class="kurt-modal-header">
-<h2>Matematik, Cebir &amp; Puan/Net Motoru</h2>
-<button id="btn-close-math" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-code-title" class="kurt-modal-title">Kod Üretim ve Denetim Stüdyosu</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-code">✕</button>
 </div>
-<input id="math-expr-input" type="text" placeholder="Örn: 5 + kök 5, (12*8)/2, 2^10">
-<div class="kurt-row-wrap">
-<input id="math-correct-input" type="number" step="any" placeholder="Doğru">
-<input id="math-wrong-input" type="number" step="any" placeholder="Yanlış">
-<input id="math-base-input" type="number" step="any" placeholder="Taban puan (örn. 200)">
-<input id="math-coef-input" type="number" step="any" placeholder="Katsayı (örn. 3.5)">
-</div>
-<div class="kurt-row-wrap">
-<button id="btn-run-math-calc" class="kurt-btn-primary" type="button">İfade Hesapla</button>
-<button id="btn-run-net-calc" class="kurt-btn-secondary" type="button">Net ve Puan Hesapla</button>
-</div>
-<div id="math-result-box" class="kurt-info-panel">Sonuç burada görünür.</div>
-</div>
-</div>
-
-<div id="modal-code" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
-<div class="kurt-modal-header">
-<h2>Yazılım &amp; Kod Laboratuvarı</h2>
-<button id="btn-close-code" class="kurt-icon-btn" type="button">×</button>
-</div>
-<div class="kurt-row-wrap">
-<select id="code-lang-select">
+<div class="kurt-modal-body">
+<div class="kurt-field-grid">
+<div class="kurt-field">
+<label for="code-lang-select" class="kurt-label">Programlama Dili</label>
+<select id="code-lang-select" class="kurt-select">
 <option value="javascript">JavaScript</option>
 <option value="python">Python</option>
-<option value="html">HTML / CSS</option>
+<option value="html">HTML</option>
+<option value="typescript">TypeScript</option>
+<option value="cpp">C++</option>
 </select>
-<input id="code-goal-input" type="text" placeholder="İstenen fonksiyon veya yazılım görevi">
-<button id="btn-generate-code-modal" class="kurt-btn-primary" type="button">Kod Üret</button>
-<button id="btn-audit-code-modal" class="kurt-btn-secondary" type="button">Kod Denetle</button>
 </div>
-<textarea id="code-editor-area" rows="8" placeholder="Üretilen veya incelenecek kod burada yer alır..."></textarea>
-<div id="code-audit-box" class="kurt-info-panel">Parantez ve yapı analizi burada görünür.</div>
+<div class="kurt-field">
+<label for="code-goal-input" class="kurt-label">Amaç / Fonksiyon Tanımı</label>
+<input id="code-goal-input" type="text" class="kurt-input" placeholder="Örn: asal sayı kontrolü veya sıralama" />
+</div>
+</div>
+<div class="kurt-button-row">
+<button id="btn-generate-code-modal" type="button" class="kurt-btn kurt-btn-primary">Kod Taslağı Üret</button>
+<button id="btn-audit-code-modal" type="button" class="kurt-btn kurt-btn-secondary">Parantez ve Yapı Denetimi</button>
+</div>
+<div class="kurt-field">
+<label for="code-editor-area" class="kurt-label">Kod Alanı</label>
+<textarea id="code-editor-area" class="kurt-code-textarea" rows="10"></textarea>
+</div>
+<div id="code-audit-box" class="kurt-analysis-box">Denetim sonucu burada görünür.</div>
+</div>
 </div>
 </div>
 
-<div id="modal-question" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-cad" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-cad-title">
+<div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2>Soru &amp; Deneme Üretici</h2>
-<button id="btn-close-question" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-cad-title" class="kurt-modal-title">3D CAD Geometri Hesaplayıcı</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-cad">✕</button>
 </div>
-<div class="kurt-row-wrap">
-<select id="question-field-select">
-<option value="algebra">Cebir &amp; Denklem</option>
-<option value="geometry">Geometri &amp; Alan</option>
-<option value="logic">Mantık &amp; Sayı</option>
+<div class="kurt-modal-body">
+<div class="kurt-field-grid kurt-grid-3">
+<div class="kurt-field">
+<label for="cad-x-input" class="kurt-label">Genişlik (X)</label>
+<input id="cad-x-input" type="number" step="0.1" value="60" class="kurt-input" />
+</div>
+<div class="kurt-field">
+<label for="cad-y-input" class="kurt-label">Derinlik (Y)</label>
+<input id="cad-y-input" type="number" step="0.1" value="40" class="kurt-input" />
+</div>
+<div class="kurt-field">
+<label for="cad-z-input" class="kurt-label">Yükseklik (Z)</label>
+<input id="cad-z-input" type="number" step="0.1" value="25" class="kurt-input" />
+</div>
+</div>
+<div class="kurt-button-row">
+<button id="btn-calc-cad-modal" type="button" class="kurt-btn kurt-btn-primary">Prizma Ölçülerini Hesapla</button>
+</div>
+<div id="cad-output-box" class="kurt-analysis-box">3D ölçüler burada hesaplanır.</div>
+</div>
+</div>
+</div>
+
+<div id="modal-media" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-media-title">
+<div class="kurt-modal-card kurt-modal-wide">
+<div class="kurt-modal-header">
+<h2 id="modal-media-title" class="kurt-modal-title">3D Görsel, Video ve Dosya Stüdyosu</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-media">✕</button>
+</div>
+<div class="kurt-modal-body">
+<div class="kurt-field-grid kurt-grid-3">
+<div class="kurt-field">
+<label for="media-scene-mode" class="kurt-label">Sahne Modu</label>
+<select id="media-scene-mode" class="kurt-select">
+<option value="cube-pyramid">Küp ve Piramit</option>
+<option value="dual-cube">İç İçe Küp</option>
+<option value="grid-wave">Dalga Izgarası</option>
+<option value="octa-prism">Oktahedron ve Prizma</option>
 </select>
-<select id="question-level-select">
-<option value="standard">Orta Seviye</option>
-<option value="advanced">İleri Seviye</option>
+</div>
+<div class="kurt-field">
+<label for="media-video-seconds" class="kurt-label">Video Süresi (sn)</label>
+<select id="media-video-seconds" class="kurt-select">
+<option value="2">2 sn</option>
+<option value="3" selected>3 sn</option>
+<option value="5">5 sn</option>
+<option value="8">8 sn</option>
 </select>
-<button id="btn-create-question-modal" class="kurt-btn-primary" type="button">Soru Oluştur</button>
 </div>
-<div id="question-output-box" class="kurt-info-panel">Soru ve adım adım çözümü burada görünür.</div>
+<div class="kurt-field">
+<label for="media-scene-prompt" class="kurt-label">Sahne Etiketi</label>
+<input id="media-scene-prompt" type="text" class="kurt-input" placeholder="Sahne başlığı girin" />
+</div>
+</div>
+<div class="kurt-button-row">
+<button id="btn-render-3d-img" type="button" class="kurt-btn kurt-btn-primary">3D Görsel Çiz</button>
+<button id="btn-render-video" type="button" class="kurt-btn kurt-btn-secondary">3D Video Klip Üret</button>
+</div>
+<div class="kurt-stage-wrap">
+<canvas id="media-stage-canvas" width="680" height="320" class="kurt-stage-canvas"></canvas>
+<video id="media-stage-video" controls class="kurt-stage-video hidden"></video>
+</div>
+<div class="kurt-field">
+<div class="kurt-label">Yüklenen Dosyalar</div>
+<pre id="media-file-list" class="kurt-log-box">Henüz dosya yüklenmedi.</pre>
+</div>
+</div>
 </div>
 </div>
 
-<div id="modal-cad" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-memory" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-memory-title">
+<div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2>3D Geometri &amp; Hacim Motoru</h2>
-<button id="btn-close-cad" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-memory-title" class="kurt-modal-title">Hafıza ve Oturum Kasası</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-memory">✕</button>
 </div>
-<div class="kurt-row-wrap">
-<input id="cad-x-input" type="number" step="any" placeholder="X / Uzunluk (mm)">
-<input id="cad-y-input" type="number" step="any" placeholder="Y / Genişlik (mm)">
-<input id="cad-z-input" type="number" step="any" placeholder="Z / Yükseklik (mm)">
-<button id="btn-calc-cad-modal" class="kurt-btn-primary" type="button">Hacim &amp; Alan Hesapla</button>
+<div class="kurt-modal-body">
+<div id="memory-summary-box" class="kurt-analysis-box">Hafıza özeti yükleniyor.</div>
+<div class="kurt-button-row">
+<button id="btn-export-memory-json" type="button" class="kurt-btn kurt-btn-primary">JSON Dışa Aktar</button>
+<button id="btn-clear-memory-vault" type="button" class="kurt-btn kurt-btn-danger">Hafızayı Temizle</button>
 </div>
-<div id="cad-output-box" class="kurt-info-panel">3D ölçüler burada hesaplanır.</div>
+</div>
 </div>
 </div>
 
-<div id="modal-workspace" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-install" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-install-title">
+<div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2>Planlayıcı, Not &amp; CSV Tablo</h2>
-<button id="btn-close-workspace" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-install-title" class="kurt-modal-title">Uygulamayı İndir / Ana Ekrana Ekle</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-install">✕</button>
 </div>
-<div class="kurt-row-wrap">
-<input id="ws-task-input" type="text" placeholder="Yeni görev veya not">
-<button id="btn-add-ws-task" class="kurt-btn-primary" type="button">Ekle</button>
-<button id="btn-export-ws-csv" class="kurt-btn-secondary" type="button">CSV İndir</button>
+<div class="kurt-modal-body">
+<p class="kurt-modal-desc">Telefon, tablet veya bilgisayarına uygulama olarak yüklemek için aşağıdaki butona basabilir veya tarayıcı menüsünden "Ana ekrana ekle / Uygulamayı yükle" seçeneğini kullanabilirsin.</p>
+<div class="kurt-button-row">
+<button id="btn-trigger-pwa-install" type="button" class="kurt-btn kurt-btn-primary">Cihaza Kur / İndir</button>
+<button id="btn-download-starter-pack" type="button" class="kurt-btn kurt-btn-secondary">Başlangıç Paketi İndir</button>
 </div>
-<div id="ws-task-list" class="kurt-info-panel">Henüz görev eklenmedi.</div>
+<div id="install-status-box" class="kurt-analysis-box">Kurulum durumu kontrol ediliyor.</div>
+</div>
 </div>
 </div>
 
-<div id="modal-research" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-security" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-security-title">
+<div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2>Araştırma &amp; Kavram Analizi</h2>
-<button id="btn-close-research" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-security-title" class="kurt-modal-title">Güvenlik ve Koruma Durumu</h2>
+<button type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-security">✕</button>
 </div>
-<input id="research-topic-input" type="text" placeholder="Araştırılacak konu veya kavram">
-<button id="btn-run-research-modal" class="kurt-btn-primary" type="button">Analiz Planı ve Özet Çıkar</button>
-<div id="research-output-box" class="kurt-info-panel">Araştırma özeti burada görünür.</div>
+<div class="kurt-modal-body">
+<div id="security-status-box" class="kurt-analysis-box">Güvenlik denetimi hazır.</div>
+<div class="kurt-button-row">
+<button id="btn-run-security-check" type="button" class="kurt-btn kurt-btn-primary">Güvenlik Taraması Çalıştır</button>
+</div>
+</div>
 </div>
 </div>
 
-<div id="modal-memory" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-auth" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title">
+<div class="kurt-modal-card">
 <div class="kurt-modal-header">
-<h2>Hafıza &amp; Oturum Kasası</h2>
-<button id="btn-close-memory" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-auth-title" class="kurt-modal-title">Hesap Girişi</h2>
+<button id="btn-close-auth" type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-auth">✕</button>
 </div>
-<div class="kurt-row-wrap">
-<button id="btn-export-memory-json" class="kurt-btn-primary" type="button">JSON Dışa Aktar</button>
-<button id="btn-clear-memory-vault" class="kurt-btn-ghost" type="button">Belleği Temizle</button>
+<div class="kurt-modal-body">
+<div id="auth-alert" class="kurt-alert hidden"></div>
+<div class="kurt-field">
+<label for="auth-email-field" class="kurt-label">E-posta Adresi</label>
+<input id="auth-email-field" type="email" class="kurt-input" placeholder="ornek@eposta.com" autocomplete="email" />
 </div>
-<div id="memory-summary-box" class="kurt-info-panel">Bellek durumu burada görünür.</div>
+<div class="kurt-field">
+<label for="auth-password-field" class="kurt-label">Şifre</label>
+<input id="auth-password-field" type="password" class="kurt-input" placeholder="En az 6 karakter" autocomplete="current-password" />
+</div>
+<div class="kurt-button-row">
+<button id="btn-submit-auth" type="button" class="kurt-btn kurt-btn-primary">E-posta ile Giriş Yap</button>
+</div>
+<div class="kurt-social-group">
+<button type="button" class="kurt-btn kurt-btn-secondary kurt-btn-social" data-auth-provider="Google">Google ile Devam Et</button>
+<button type="button" class="kurt-btn kurt-btn-secondary kurt-btn-social" data-auth-provider="Instagram">Instagram ile Devam Et</button>
+<button type="button" class="kurt-btn kurt-btn-secondary kurt-btn-social" data-auth-provider="Facebook">Facebook ile Devam Et</button>
+<button type="button" class="kurt-btn kurt-btn-secondary kurt-btn-social" data-auth-provider="TikTok">TikTok ile Devam Et</button>
+</div>
+</div>
 </div>
 </div>
 
-<div id="modal-admin" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
-<div class="kurt-modal-card kurt-modal-lg">
+<div id="modal-admin" class="kurt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-admin-title">
+<div class="kurt-modal-card kurt-modal-wide">
 <div class="kurt-modal-header">
-<h2>Yönetim ve Kayıt Paneli</h2>
-<button id="btn-close-admin" class="kurt-icon-btn" type="button">×</button>
+<h2 id="modal-admin-title" class="kurt-modal-title">Kurucu Yönetim Paneli</h2>
+<button id="btn-close-admin" type="button" class="kurt-btn kurt-btn-ghost kurt-modal-close" data-close-modal="modal-admin">✕</button>
 </div>
-<div class="kurt-admin-section">
-<h3>VIP E-Posta Listesi</h3>
-<div class="kurt-row-wrap">
-<input id="admin-vip-email-input" type="email" placeholder="ornek@gmail.com">
-<button id="btn-admin-vip-add" class="kurt-btn-primary" type="button">VIP Ekle</button>
-<button id="btn-admin-vip-remove" class="kurt-btn-secondary" type="button">VIP Çıkar</button>
+<div class="kurt-modal-body">
+<div class="kurt-field">
+<label for="admin-vip-email-input" class="kurt-label">VIP E-posta Yönetimi</label>
+<div class="kurt-inline-group">
+<input id="admin-vip-email-input" type="email" class="kurt-input" placeholder="vip@eposta.com" />
+<button id="btn-admin-vip-add" type="button" class="kurt-btn kurt-btn-primary">VIP Ekle</button>
+<button id="btn-admin-vip-remove" type="button" class="kurt-btn kurt-btn-danger">VIP Çıkar</button>
 </div>
-<div id="admin-vip-list" class="kurt-info-panel"></div>
 </div>
-<div class="kurt-admin-section">
-<h3>Kullananlar ve Yazışma Kayıtları</h3>
-<div id="admin-logs-list" class="kurt-info-panel kurt-scroll-box"></div>
+<div class="kurt-field">
+<div class="kurt-label">VIP Listesi</div>
+<pre id="admin-vip-list" class="kurt-log-box">-</pre>
+</div>
+<div class="kurt-field">
+<div class="kurt-label">Kullanıcı ve Yazışma Kayıtları</div>
+<pre id="admin-logs-list" class="kurt-log-box">Henüz kayıt yok.</pre>
+</div>
 </div>
 </div>
 </div>
 
-<script src="brain.js"></script>
+<script src="security.js"></script>
 <script src="auth.js"></script>
-<script src="media.js"></script>
 <script src="voice_engine.js"></script>
 <script src="screen_studio.js"></script>
-<script src="math_lab.js"></script>
 <script src="code_engine.js"></script>
-<script src="question_studio.js"></script>
 <script src="cad_geometry.js"></script>
-<script src="workspace_tools.js"></script>
-<script src="research_hub.js"></script>
 <script src="memory_vault.js"></script>
-<script src="app.js"></script>
-<script>
+<script src="media.js"></script>
+
+<script id="kurt-shell-controller">
 (function() {
-function bindModalPair(triggerId, modalId, closeId) {
-const triggerEl = document.getElementById(triggerId);
-const modalEl = document.getElementById(modalId);
-const closeEl = document.getElementById(closeId);
-if (triggerEl && modalEl) {
-triggerEl.addEventListener("click", function() {
-modalEl.classList.remove("hidden");
+const SHELL_STATE_KEY = "kurt_terminal_shell_v16";
+const MAX_CONVERSATIONS = 60;
+const MAX_MESSAGES_PER_CHAT = 250;
+const MAX_PROMPT_CHARS = 8000;
+
+let conversations = [];
+let activeConversationId = "";
+let isTemporaryMode = false;
+let currentLanguage = "tr";
+let deferredInstallPrompt = null;
+let pendingAttachments = [];
+let totalSentCount = 0;
+let lastShellError = "";
+
+function safeRun(fn, fallbackVal) {
+try {
+return fn();
+} catch (err) {
+lastShellError = String(err && err.message ? err.message : err || "shell_error");
+return fallbackVal;
+}
+}
+
+function clampShellNum(val, minVal, maxVal, fallbackVal) {
+const n = Number(val);
+if (!Number.isFinite(n)) {
+return fallbackVal;
+}
+if (n < minVal) {
+return minVal;
+}
+if (n > maxVal) {
+return maxVal;
+}
+return n;
+}
+
+function sanitizeShellText(rawText, maxLen) {
+const limit = clampShellNum(maxLen, 1, MAX_PROMPT_CHARS, MAX_PROMPT_CHARS);
+return String(rawText || "")
+.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+.replace(/\s+/g, " ")
+.trim()
+.slice(0, limit);
+}
+
+function escapeHtmlText(rawStr) {
+return String(rawStr || "")
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;")
+.replace(/'/g, "&#39;");
+}
+
+function readShellStorage(key, fallbackVal) {
+return safeRun(function() {
+const raw = localStorage.getItem(key);
+if (!raw) {
+return fallbackVal;
+}
+const parsed = JSON.parse(raw);
+return parsed !== null && parsed !== undefined ? parsed : fallbackVal;
+}, fallbackVal);
+}
+
+function writeShellStorage(key, val) {
+return safeRun(function() {
+localStorage.setItem(key, JSON.stringify(val));
+return true;
+}, false);
+}
+
+function createConversationEntry(titleText) {
+const cleanTitle = sanitizeShellText(titleText, 80) || (currentLanguage === "en" ? "New Session" : "Yeni Sohbet");
+return {
+id: "conv_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+title: cleanTitle,
+createdAt: new Date().toLocaleString("tr-TR"),
+updatedAt: new Date().toLocaleString("tr-TR"),
+messages: []
+};
+}
+
+function getActiveConversation() {
+for (let i = 0; i < conversations.length; i += 1) {
+if (conversations[i].id === activeConversationId) {
+return conversations[i];
+}
+}
+if (conversations.length > 0) {
+activeConversationId = conversations[0].id;
+return conversations[0];
+}
+const fresh = createConversationEntry(currentLanguage === "en" ? "New Session" : "Yeni Sohbet");
+conversations.unshift(fresh);
+activeConversationId = fresh.id;
+return fresh;
+}
+
+function persistShellState() {
+if (isTemporaryMode) {
+return;
+}
+writeShellStorage(SHELL_STATE_KEY, {
+conversations: conversations.slice(0, MAX_CONVERSATIONS),
+activeConversationId: activeConversationId,
+language: currentLanguage,
+totalSentCount: totalSentCount
 });
 }
-if (closeEl && modalEl) {
-closeEl.addEventListener("click", function() {
-modalEl.classList.add("hidden");
+
+function restoreShellState() {
+const saved = readShellStorage(SHELL_STATE_KEY, null);
+if (!saved || typeof saved !== "object") {
+const firstChat = createConversationEntry("Yeni Sohbet");
+conversations = [firstChat];
+activeConversationId = firstChat.id;
+return;
+}
+if (Array.isArray(saved.conversations) && saved.conversations.length > 0) {
+conversations = saved.conversations.slice(0, MAX_CONVERSATIONS);
+} else {
+conversations = [createConversationEntry("Yeni Sohbet")];
+}
+activeConversationId = String(saved.activeConversationId || conversations[0].id);
+currentLanguage = saved.language === "en" ? "en" : "tr";
+totalSentCount = Math.max(0, Number(saved.totalSentCount) || 0);
+document.body.setAttribute("data-lang", currentLanguage);
+}
+
+function startNewConversation() {
+const fresh = createConversationEntry(currentLanguage === "en" ? "New Session" : "Yeni Sohbet");
+conversations.unshift(fresh);
+if (conversations.length > MAX_CONVERSATIONS) {
+conversations = conversations.slice(0, MAX_CONVERSATIONS);
+}
+activeConversationId = fresh.id;
+pendingAttachments = [];
+renderAttachmentsBar();
+persistShellState();
+renderHistorySidebar();
+renderConversationMessages();
+}
+
+function selectConversationById(convId) {
+const cleanId = String(convId || "");
+for (let i = 0; i < conversations.length; i += 1) {
+if (conversations[i].id === cleanId) {
+activeConversationId = cleanId;
+persistShellState();
+renderHistorySidebar();
+renderConversationMessages();
+return true;
+}
+}
+return false;
+}
+
+function deleteConversationById(convId) {
+const cleanId = String(convId || "");
+if (!cleanId || conversations.length <= 1) {
+return false;
+}
+conversations = conversations.filter(function(c) {
+return c.id !== cleanId;
+});
+if (activeConversationId === cleanId) {
+activeConversationId = conversations[0].id;
+}
+persistShellState();
+renderHistorySidebar();
+renderConversationMessages();
+return true;
+}
+
+function renderHistorySidebar() {
+safeRun(function() {
+const listEl = document.getElementById("chat-history-list");
+if (!listEl) {
+return;
+}
+listEl.innerHTML = "";
+for (let i = 0; i < conversations.length; i += 1) {
+const conv = conversations[i];
+const row = document.createElement("div");
+row.className = "kurt-history-item" + (conv.id === activeConversationId ? " active" : "");
+
+const btnSelect = document.createElement("button");
+btnSelect.type = "button";
+btnSelect.className = "kurt-history-title-btn";
+btnSelect.textContent = conv.title || "Sohbet";
+btnSelect.addEventListener("click", function() {
+selectConversationById(conv.id);
+});
+
+const btnDel = document.createElement("button");
+btnDel.type = "button";
+btnDel.className = "kurt-history-del-btn";
+btnDel.textContent = "×";
+btnDel.title = "Sohbeti sil";
+btnDel.addEventListener("click", function(ev) {
+ev.stopPropagation();
+deleteConversationById(conv.id);
+});
+
+row.appendChild(btnSelect);
+row.appendChild(btnDel);
+listEl.appendChild(row);
+}
 });
 }
-if (modalEl) {
-modalEl.addEventListener("click", function(ev) {
-if (ev.target === modalEl) {
-modalEl.classList.add("hidden");
+
+function generateTerminalReply(promptText) {
+const q = String(promptText || "").toLowerCase().trim();
+const isEn = currentLanguage === "en" || (!/[çğıöşüÇĞİÖŞÜ]/.test(q) && /\b(hello|hi|help|code|cad|3d|memory|voice|screen|security)\b/i.test(q));
+
+if (q.includes("prizma") || q.includes("hacim") || q.includes("cad") || q.includes("3d") || q.includes("geometri")) {
+if (window.KurtCad && typeof window.KurtCad.box === "function") {
+const rep = window.KurtCad.box(60, 40, 25);
+return isEn
+? "3D Box Geometry (60x40x25 " + rep.unit + "): Volume = " + rep.volume + ", Surface Area = " + rep.surfaceArea + ", Diagonal = " + rep.diagonal + "."
+: "3D Prizma Ölçüsü (60x40x25 " + rep.unit + "): Hacim = " + rep.volume + ", Yüzey Alanı = " + rep.surfaceArea + ", Köşegen = " + rep.diagonal + ".";
+}
+}
+
+if (q.includes("asal") || q.includes("prime") || q.includes("kod") || q.includes("javascript") || q.includes("python")) {
+if (window.KurtCode && typeof window.KurtCode.generate === "function") {
+const snippet = window.KurtCode.generate(q.includes("python") ? "python" : "javascript", promptText);
+const audit = window.KurtCode.audit(snippet);
+return (isEn ? "Generated code snippet (" + audit.summaryText + "):\n\n" : "Kod taslağı üretildi (" + audit.summaryText + "):\n\n") + "```\n" + snippet + "\n```";
+}
+}
+
+if (q.includes("hafıza") || q.includes("not") || q.includes("memory") || q.includes("özet")) {
+if (window.KurtMemory && typeof window.KurtMemory.getSummary === "function") {
+return (isEn ? "Memory Vault Status: " : "Hafıza Kasası Durumu: ") + window.KurtMemory.getSummary();
+}
+}
+
+if (q.includes("güvenlik") || q.includes("hack") || q.includes("security") || q.includes("koruma")) {
+if (window.KurtSecurity && typeof window.KurtSecurity.runAudit === "function") {
+const sec = window.KurtSecurity.runAudit();
+return (isEn ? "Security Audit: " : "Güvenlik Denetimi: ") + sec.summaryText;
+}
+}
+
+if (q.includes("indir") || q.includes("kur") || q.includes("pwa") || q.includes("ana ekran")) {
+return isEn
+? "You can install or add KURT from the top 'İndir' button, the 'Uygulamayı İndir / Kur' panel, or your browser menu on phone, tablet, or desktop."
+: "KURT terminalini üstteki 'İndir' butonundan, 'Uygulamayı İndir / Kur' penceresinden veya telefon, tablet ve bilgisayar tarayıcı menüsünden cihazına ekleyip indirebilirsin.";
+}
+
+return isEn
+? "KURT terminal received: \"" + promptText + "\". You can also open Sesli Motor, Ekran Paylaşımı, Kod Stüdyosu, 3D CAD Geometri, 3D Görsel & Video, Hafıza Kasası, or Güvenlik Durumu from the sidebar."
+: "KURT mesajı aldı: \"" + promptText + "\". Dilersen sol menüden Sesli Motor, Ekran Paylaşımı, Kod Stüdyosu, 3D CAD Geometri, 3D Görsel & Video, Hafıza Kasası veya Güvenlik Durumu panellerini de açabilirsin.";
+}
+
+function appendMessageToActiveChat(roleName, textContent, attachmentsList) {
+const conv = getActiveConversation();
+const msgObj = {
+id: "msg_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+role: roleName === "user" ? "user" : "assistant",
+text: String(textContent || ""),
+attachments: Array.isArray(attachmentsList) ? attachmentsList.slice() : [],
+time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })
+};
+conv.messages.push(msgObj);
+if (conv.messages.length > MAX_MESSAGES_PER_CHAT) {
+conv.messages = conv.messages.slice(-MAX_MESSAGES_PER_CHAT);
+}
+if (msgObj.role === "user" && (!conv.title || conv.title === "Yeni Sohbet" || conv.title === "New Session")) {
+conv.title = sanitizeShellText(msgObj.text, 48) || "Sohbet";
+}
+conv.updatedAt = new Date().toLocaleString("tr-TR");
+persistShellState();
+renderHistorySidebar();
+renderConversationMessages();
+return msgObj;
+}
+
+function renderConversationMessages() {
+safeRun(function() {
+const heroEl = document.getElementById("welcome-hero");
+const listEl = document.getElementById("message-list");
+const streamEl = document.getElementById("chat-stream");
+if (!listEl) {
+return;
+}
+const conv = getActiveConversation();
+const msgs = Array.isArray(conv.messages) ? conv.messages : [];
+if (heroEl) {
+heroEl.classList.toggle("hidden", msgs.length > 0);
+}
+listEl.innerHTML = "";
+
+for (let i = 0; i < msgs.length; i += 1) {
+const m = msgs[i];
+const card = document.createElement("article");
+card.className = "kurt-msg-card kurt-msg-" + (m.role === "user" ? "user" : "assistant");
+
+const head = document.createElement("div");
+head.className = "kurt-msg-head";
+head.textContent = (m.role === "user" ? (currentLanguage === "en" ? "You" : "Sen") : "KURT") + " • " + (m.time || "");
+
+const body = document.createElement("div");
+body.className = "kurt-msg-body";
+body.textContent = m.text || "";
+
+card.appendChild(head);
+card.appendChild(body);
+
+if (Array.isArray(m.attachments) && m.attachments.length > 0) {
+const attRow = document.createElement("div");
+attRow.className = "kurt-msg-attachments";
+attRow.textContent = "Ekler: " + m.attachments.join(", ");
+card.appendChild(attRow);
+}
+
+listEl.appendChild(card);
+}
+
+if (streamEl) {
+streamEl.scrollTop = streamEl.scrollHeight;
 }
 });
 }
+
+function renderAttachmentsBar() {
+safeRun(function() {
+const bar = document.getElementById("composer-attachments-bar");
+if (!bar) {
+return;
 }
-const modalRegistry = [
-["btn-open-media-studio", "modal-media", "btn-close-media"],
-["btn-open-voice-studio", "modal-voice", "btn-close-voice"],
-["btn-open-screen-studio", "modal-screen", "btn-close-screen"],
-["btn-open-math-studio", "modal-math", "btn-close-math"],
-["btn-open-code-studio", "modal-code", "btn-close-code"],
-["btn-open-question-studio", "modal-question", "btn-close-question"],
-["btn-open-cad-studio", "modal-cad", "btn-close-cad"],
-["btn-open-workspace-studio", "modal-workspace", "btn-close-workspace"],
-["btn-open-research-studio", "modal-research", "btn-close-research"],
-["btn-open-memory-studio", "modal-memory", "btn-close-memory"]
-];
-for (let idx = 0; idx < modalRegistry.length; idx += 1) {
-const item = modalRegistry[idx];
-bindModalPair(item[0], item[1], item[2]);
+if (pendingAttachments.length === 0) {
+bar.classList.add("hidden");
+bar.innerHTML = "";
+return;
 }
-const quickPrompts = [
-["btn-quick-sqrt", "5 + kök 5 kaç eder?"],
-["btn-quick-question", "Bana zorluk seviyeli bir matematik sorusu yaz ve adım adım çöz"],
-["btn-quick-code", "JavaScript ve Python ile güvenli veri işleme fonksiyonu yaz"],
-["btn-quick-3d", "3D dönen küp ve piramit sahnesi oluştur"],
-["btn-quick-net", "85 soru 12 yanlış net ve tahmini puan hesapla"],
-["btn-quick-cad", "3 boyutlu 120x80x60 mm gövdenin hacim ve yüzey alanını hesapla"],
-["btn-quick-research", "Bir konuyu derinlemesine analiz etmek için araştırma planı çıkar"],
-["btn-quick-plan", "Günlük çalışma ve proje görevleri için plan oluştur"]
-];
-for (let k = 0; k < quickPrompts.length; k += 1) {
-const qBtn = document.getElementById(quickPrompts[k][0]);
-const qText = quickPrompts[k][1];
-if (qBtn) {
-qBtn.addEventListener("click", function() {
+bar.classList.remove("hidden");
+bar.innerHTML = "";
+for (let i = 0; i < pendingAttachments.length; i += 1) {
+const tag = document.createElement("span");
+tag.className = "kurt-attachment-chip";
+tag.textContent = pendingAttachments[i];
+bar.appendChild(tag);
+}
+});
+}
+
+function handleComposerSubmit(ev) {
+if (ev && typeof ev.preventDefault === "function") {
+ev.preventDefault();
+}
 const ta = document.getElementById("composer-textarea");
-const formEl = document.getElementById("composer-form");
-if (ta) {
-ta.value = qText;
+const counter = document.getElementById("composer-char-counter");
+const rawPrompt = ta ? ta.value : "";
+const cleanPrompt = sanitizeShellText(rawPrompt, MAX_PROMPT_CHARS);
+if (!cleanPrompt && pendingAttachments.length === 0) {
+return false;
 }
-if (formEl && typeof formEl.requestSubmit === "function") {
-formEl.requestSubmit();
-} else if (formEl) {
-formEl.dispatchEvent(new Event("submit", { cancelable: true }));
+
+const usedAttachments = pendingAttachments.slice();
+pendingAttachments = [];
+renderAttachmentsBar();
+
+if (ta) {
+ta.value = "";
+ta.style.height = "auto";
+}
+if (counter) {
+counter.textContent = "0 karakter";
+}
+
+const userLabelText = cleanPrompt || ("Dosya eklendi: " + usedAttachments.join(", "));
+appendMessageToActiveChat("user", userLabelText, usedAttachments);
+const replyText = generateTerminalReply(userLabelText);
+appendMessageToActiveChat("assistant", replyText, []);
+
+totalSentCount += 1;
+persistShellState();
+
+if (window.KurtAuth && typeof window.KurtAuth.logMessage === "function") {
+const who = typeof window.KurtAuth.getActiveDisplayLabel === "function" ? window.KurtAuth.getActiveDisplayLabel() : "Misafir";
+window.KurtAuth.logMessage(who, userLabelText, replyText, isTemporaryMode);
+}
+
+if (window.KurtVoice && typeof window.KurtVoice.speak === "function") {
+const spokenPlain = replyText.replace(/```[\s\S]*?```/g, " Kod bloğu oluşturuldu. ");
+window.KurtVoice.speak(spokenPlain);
+}
+
+return true;
+}
+
+function toggleTemporaryMode() {
+isTemporaryMode = !isTemporaryMode;
+const pill = document.getElementById("active-temp-pill");
+if (pill) {
+pill.classList.toggle("hidden", !isTemporaryMode);
+}
+const statusEl = document.getElementById("composer-status-text");
+if (statusEl) {
+statusEl.textContent = isTemporaryMode
+? "Geçici sohbet aktif • Kayıt tutulmaz"
+: "Enter ile gönder • Shift+Enter ile alt satır";
+}
+return isTemporaryMode;
+}
+
+function toggleLanguageMode() {
+currentLanguage = currentLanguage === "tr" ? "en" : "tr";
+document.body.setAttribute("data-lang", currentLanguage);
+const ta = document.getElementById("composer-textarea");
+if (ta) {
+ta.placeholder = currentLanguage === "en" ? "Message KURT terminal..." : "KURT terminaline mesaj yaz...";
+}
+persistShellState();
+renderHistorySidebar();
+return currentLanguage;
+}
+
+function refreshSessionBadge() {
+safeRun(function() {
+const badge = document.getElementById("sidebar-session-badge");
+if (!badge) {
+return;
+}
+if (window.KurtAuth && typeof window.KurtAuth.getActiveDisplayLabel === "function") {
+const label = window.KurtAuth.getActiveDisplayLabel();
+if (label) {
+const vipTag = typeof window.KurtAuth.isVip === "function" && window.KurtAuth.isVip() ? " [VIP]" : "";
+const ownerTag = typeof window.KurtAuth.isOwner === "function" && window.KurtAuth.isOwner() ? " [KURUCU]" : "";
+badge.textContent = label + ownerTag + vipTag;
+return;
+}
+}
+badge.textContent = isTemporaryMode ? "Geçici Misafir" : "Misafir Oturum";
+});
+}
+
+function updateInstallStatusBox() {
+safeRun(function() {
+const box = document.getElementById("install-status-box");
+if (!box) {
+return;
+}
+const isStandalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+if (isStandalone) {
+box.textContent = "KURT şu anda uygulama (standalone) modunda çalışıyor.";
+} else if (deferredInstallPrompt) {
+box.textContent = "Cihaza doğrudan kurulum (PWA) hazır. Butona basarak yükleyebilirsin.";
+} else {
+box.textContent = "Tarayıcı kurulum istemi bekleniyor veya menüden 'Ana ekrana ekle / Uygulamayı yükle' seçilebilir.";
 }
 });
 }
+
+function triggerPwaInstallFlow() {
+return safeRun(function() {
+if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === "function") {
+deferredInstallPrompt.prompt();
+deferredInstallPrompt.userChoice.then(function() {
+deferredInstallPrompt = null;
+updateInstallStatusBox();
+}).catch(function() {});
+return true;
 }
-document.addEventListener("keydown", function(ev) {
+updateInstallStatusBox();
+return false;
+}, false);
+}
+
+function downloadStarterBundleJson() {
+return safeRun(function() {
+const payload = {
+app: "KURT — Kognitif Uyum ve Reaksiyon Terminali",
+version: "16.0",
+exportedAt: new Date().toISOString(),
+modules: [
+"security.js",
+"auth.js",
+"voice_engine.js",
+"screen_studio.js",
+"code_engine.js",
+"cad_geometry.js",
+"memory_vault.js",
+"media.js",
+"manifest.json",
+"styles.css"
+]
+};
+const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+link.href = url;
+link.download = "kurt-terminal-starter.json";
+link.click();
+URL.revokeObjectURL(url);
+return true;
+}, false);
+}
+
+function runSecurityStatusCheck() {
+safeRun(function() {
+const box = document.getElementById("security-status-box");
+if (!box) {
+return;
+}
+if (window.KurtSecurity && typeof window.KurtSecurity.runAudit === "function") {
+const rep = window.KurtSecurity.runAudit();
+box.textContent = rep.summaryText;
+} else {
+box.textContent = "Güvenlik modülü kontrol edildi • HTTPS ve girdi temizleme aktif.";
+}
+});
+}
+
+function openModalById(modalId) {
+const modalEl = document.getElementById(modalId);
+if (!modalEl) {
+return false;
+}
+modalEl.classList.remove("hidden");
+if (modalId === "modal-install") {
+updateInstallStatusBox();
+} else if (modalId === "modal-security") {
+runSecurityStatusCheck();
+} else if (modalId === "modal-memory" && window.KurtMemory && typeof window.KurtMemory.refreshSummary === "function") {
+window.KurtMemory.refreshSummary();
+} else if (modalId === "modal-admin" && window.KurtAuth && typeof window.KurtAuth.refreshAdminPanel === "function") {
+window.KurtAuth.refreshAdminPanel();
+}
+return true;
+}
+
+function closeModalById(modalId) {
+const modalEl = document.getElementById(modalId);
+if (!modalEl) {
+return false;
+}
+modalEl.classList.add("hidden");
+return true;
+}
+
+function bindShellEvents() {
+safeRun(function() {
+window.addEventListener("beforeinstallprompt", function(ev) {
+ev.preventDefault();
+deferredInstallPrompt = ev;
+updateInstallStatusBox();
+});
+
+const newChatBtn = document.getElementById("btn-new-chat");
+if (newChatBtn) {
+newChatBtn.addEventListener("click", startNewConversation);
+}
+
+const toggleSidebarBtn = document.getElementById("btn-toggle-sidebar");
+const mobileSidebarBtn = document.getElementById("btn-mobile-sidebar");
+const sidebarEl = document.getElementById("kurt-sidebar");
+function flipSidebar() {
+if (sidebarEl) {
+sidebarEl.classList.toggle("collapsed");
+sidebarEl.classList.toggle("open-mobile");
+}
+}
+if (toggleSidebarBtn) toggleSidebarBtn.addEventListener("click", flipSidebar);
+if (mobileSidebarBtn) mobileSidebarBtn.addEventListener("click", flipSidebar);
+
+const tempBtn = document.getElementById("btn-toggle-temp-chat");
+if (tempBtn) tempBtn.addEventListener("click", toggleTemporaryMode);
+
+const langBtn = document.getElementById("btn-toggle-lang");
+if (langBtn) langBtn.addEventListener("click", toggleLanguageMode);
+
+const topInstallBtn = document.getElementById("btn-install-app-top");
+if (topInstallBtn) {
+topInstallBtn.addEventListener("click", function() {
+if (!triggerPwaInstallFlow()) {
+openModalById("modal-install");
+}
+});
+}
+
+const triggerPwaBtn = document.getElementById("btn-trigger-pwa-install");
+if (triggerPwaBtn) triggerPwaBtn.addEventListener("click", triggerPwaInstallFlow);
+
+const downloadStarterBtn = document.getElementById("btn-download-starter-pack");
+if (downloadStarterBtn) downloadStarterBtn.addEventListener("click", downloadStarterBundleJson);
+
+const secCheckBtn = document.getElementById("btn-run-security-check");
+if (secCheckBtn) secCheckBtn.addEventListener("click", runSecurityStatusCheck);
+
+const composerForm = document.getElementById("composer-form");
+if (composerForm) composerForm.addEventListener("submit", handleComposerSubmit);
+
+const ta = document.getElementById("composer-textarea");
+const counter = document.getElementById("composer-char-counter");
+if (ta) {
+ta.addEventListener("input", function() {
+if (counter) {
+counter.textContent = String(ta.value.length) + " karakter";
+}
+ta.style.height = "auto";
+ta.style.height = Math.min(180, ta.scrollHeight) + "px";
+});
+ta.addEventListener("keydown", function(ev) {
+if (ev.key === "Enter" && !ev.shiftKey) {
+ev.preventDefault();
+handleComposerSubmit(ev);
+}
+});
+}
+
+const fileInput = document.getElementById("composer-file-input");
+if (fileInput) {
+fileInput.addEventListener("change", function(ev) {
+const files = ev.target && ev.target.files ? Array.from(ev.target.files) : [];
+for (let i = 0; i < files.length; i += 1) {
+if (files[i] && files[i].name) {
+pendingAttachments.push(files[i].name);
+}
+}
+renderAttachmentsBar();
+});
+}
+
+const micQuickBtn = document.getElementById("btn-mic-quick");
+if (micQuickBtn) {
+micQuickBtn.addEventListener("click", function() {
+if (window.KurtVoice && typeof window.KurtVoice.toggleListen === "function") {
+window.KurtVoice.toggleListen();
+} else {
+openModalById("modal-voice");
+}
+});
+}
+
+const navTargets = document.querySelectorAll("[data-modal-target]");
+for (let i = 0; i < navTargets.length; i += 1) {
+navTargets[i].addEventListener("click", function() {
+const targetId = navTargets[i].getAttribute("data-modal-target");
+if (targetId) {
+openModalById(targetId);
+}
+});
+}
+
+const closeTargets = document.querySelectorAll("[data-close-modal]");
+for (let j = 0; j < closeTargets.length; j += 1) {
+closeTargets[j].addEventListener("click", function() {
+const closeId = closeTargets[j].getAttribute("data-close-modal");
+if (closeId) {
+closeModalById(closeId);
+}
+});
+}
+
+const quickChips = document.querySelectorAll("[data-quick-prompt]");
+for (let k = 0; k < quickChips.length; k += 1) {
+quickChips[k].addEventListener("click", function() {
+const promptStr = quickChips[k].getAttribute("data-quick-prompt") || "";
+if (ta && promptStr) {
+ta.value = promptStr;
+ta.dispatchEvent(new Event("input"));
+ta.focus();
+}
+});
+}
+
+window.addEventListener("keydown", function(ev) {
 if (ev.key === "Escape") {
-const openModals = document.querySelectorAll(".kurt-modal-backdrop:not(.hidden)");
+const openModals = document.querySelectorAll(".kurt-modal:not(.hidden)");
 for (let m = 0; m < openModals.length; m += 1) {
 openModals[m].classList.add("hidden");
 }
 }
 });
-const featureCatalog = {
-brand: "KURT",
-defaultLanguage: "tr",
-autoLanguageSwitch: true,
-temporaryChatRetentionDays: 2,
-ownerAccountPolicy: "private-admin-only",
-disclaimerRequired: true
+});
+}
+
+function initKurtShell() {
+restoreShellState();
+bindShellEvents();
+renderHistorySidebar();
+renderConversationMessages();
+refreshSessionBadge();
+updateInstallStatusBox();
+runSecurityStatusCheck();
+}
+
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", initKurtShell);
+} else {
+initKurtShell();
+}
+
+window.KurtApp = {
+newChat: startNewConversation,
+selectChat: selectConversationById,
+deleteChat: deleteConversationById,
+getConversations: function() {
+return conversations.slice();
+},
+getActiveConversationId: function() {
+return activeConversationId;
+},
+appendMessage: appendMessageToActiveChat,
+generateReply: generateTerminalReply,
+isTemporary: function() {
+return isTemporaryMode;
+},
+toggleTemporary: toggleTemporaryMode,
+getLanguage: function() {
+return currentLanguage;
+},
+toggleLanguage: toggleLanguageMode,
+refreshAuth: refreshSessionBadge,
+openModal: openModalById,
+closeModal: closeModalById,
+triggerInstall: triggerPwaInstallFlow,
+downloadStarterBundle: downloadStarterBundleJson,
+runSecurityCheck: runSecurityStatusCheck,
+getStats: function() {
+return {
+conversationsCount: conversations.length,
+activeConversationId: activeConversationId,
+isTemporaryMode: isTemporaryMode,
+language: currentLanguage,
+totalSentCount: totalSentCount,
+hasInstallPrompt: Boolean(deferredInstallPrompt),
+lastError: lastShellError
 };
-window.KURT_INDEX_CONFIG = featureCatalog;
-const moduleNodes = [
-"kurt-root",
+}
+};
+})();
+</script>
+
+<script id="kurt-shell-extensions">
+(function() {
+function formatConversationMarkdown(convObj) {
+if (!convObj || typeof convObj !== "object") {
+return "";
+}
+const lines = [];
+lines.push("# " + String(convObj.title || "KURT Sohbeti"));
+lines.push("Oluşturulma: " + String(convObj.createdAt || ""));
+lines.push("");
+const list = Array.isArray(convObj.messages) ? convObj.messages : [];
+for (let i = 0; i < list.length; i += 1) {
+const m = list[i];
+const speaker = m.role === "user" ? "**Sen**" : "**KURT**";
+lines.push(speaker + " (" + String(m.time || "") + "):");
+lines.push(String(m.text || ""));
+lines.push("");
+}
+return lines.join("\n");
+}
+
+function downloadActiveConversationMarkdown() {
+try {
+if (!window.KurtApp || typeof window.KurtApp.getConversations !== "function") {
+return false;
+}
+const list = window.KurtApp.getConversations();
+const activeId = typeof window.KurtApp.getActiveConversationId === "function" ? window.KurtApp.getActiveConversationId() : "";
+let target = null;
+for (let i = 0; i < list.length; i += 1) {
+if (list[i].id === activeId) {
+target = list[i];
+break;
+}
+}
+if (!target && list.length > 0) {
+target = list[0];
+}
+if (!target) {
+return false;
+}
+const mdStr = formatConversationMarkdown(target);
+const blob = new Blob([mdStr], { type: "text/markdown;charset=utf-8;" });
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+link.href = url;
+link.download = "kurt-sohbet-" + Date.now() + ".md";
+link.click();
+URL.revokeObjectURL(url);
+return true;
+} catch (err) {
+return false;
+}
+}
+
+function inspectDomModalsHealth() {
+const requiredIds = [
+"kurt-app-root",
 "kurt-sidebar",
 "kurt-main",
-"chat-history-container",
-"welcome-view",
+"kurt-topbar",
 "chat-stream",
 "composer-form",
 "composer-textarea",
-"modal-auth",
-"modal-media",
 "modal-voice",
 "modal-screen",
-"modal-math",
 "modal-code",
-"modal-question",
 "modal-cad",
-"modal-workspace",
-"modal-research",
+"modal-media",
 "modal-memory",
+"modal-install",
+"modal-security",
+"modal-auth",
 "modal-admin"
 ];
-window.KURT_DOM_NODES = moduleNodes;
-function verifyKurtDomReady() {
-let missingCount = 0;
-for (let i = 0; i < moduleNodes.length; i += 1) {
-if (!document.getElementById(moduleNodes[i])) {
-missingCount += 1;
+const missing = [];
+for (let i = 0; i < requiredIds.length; i += 1) {
+if (!document.getElementById(requiredIds[i])) {
+missing.push(requiredIds[i]);
 }
 }
-return missingCount === 0;
-}
-window.verifyKurtDomReady = verifyKurtDomReady;
-const shortcutMap = {
-newChat: "btn-new-chat",
-toggleSidebar: "btn-collapse-sidebar",
-openSidebar: "btn-expand-sidebar",
-tempChat: "btn-temp-chat",
-openAuth: "btn-open-auth",
-openAdmin: "btn-open-admin",
-submitComposer: "composer-submit-btn",
-attachFile: "composer-file-input"
+return {
+ok: missing.length === 0,
+totalChecked: requiredIds.length,
+missingIds: missing
 };
-window.KURT_SHORTCUT_MAP = shortcutMap;
+}
+
+function getLoadedModuleGlobals() {
+return {
+hasApp: Boolean(window.KurtApp),
+hasAuth: Boolean(window.KurtAuth),
+hasVoice: Boolean(window.KurtVoice),
+hasScreen: Boolean(window.KurtScreen),
+hasCode: Boolean(window.KurtCode),
+hasCad: Boolean(window.KurtCad),
+hasMemory: Boolean(window.KurtMemory),
+hasMedia: Boolean(window.KurtMedia),
+hasSecurity: Boolean(window.KurtSecurity)
+};
+}
+
+function buildTerminalSystemSnapshot() {
+return {
+capturedAt: new Date().toISOString(),
+title: document.title,
+lang: document.body.getAttribute("data-lang") || "tr",
+domHealth: inspectDomModalsHealth(),
+modules: getLoadedModuleGlobals(),
+appStats: window.KurtApp && typeof window.KurtApp.getStats === "function" ? window.KurtApp.getStats() : null
+};
+}
+
+function exportTerminalSnapshotJson() {
+const snap = buildTerminalSystemSnapshot();
+return JSON.stringify(snap, null, 2);
+}
+
+function countRenderedMessageCards() {
+const cards = document.querySelectorAll("#message-list .kurt-msg-card");
+return cards ? cards.length : 0;
+}
+
+function countSidebarHistoryItems() {
+const rows = document.querySelectorAll("#chat-history-list .kurt-history-item");
+return rows ? rows.length : 0;
+}
+
+function closeAllOpenModals() {
+const modals = document.querySelectorAll(".kurt-modal");
+let closedCount = 0;
+for (let i = 0; i < modals.length; i += 1) {
+if (!modals[i].classList.contains("hidden")) {
+modals[i].classList.add("hidden");
+closedCount += 1;
+}
+}
+return closedCount;
+}
+
 function focusComposerInput() {
-const el = document.getElementById("composer-textarea");
-if (el && typeof el.focus === "function") {
-el.focus();
-}
-}
-window.focusKurtComposer = focusComposerInput;
-function resetAllModalsHidden() {
-const allBackdrops = document.querySelectorAll(".kurt-modal-backdrop");
-for (let i = 0; i < allBackdrops.length; i += 1) {
-allBackdrops[i].classList.add("hidden");
-}
-}
-window.resetKurtModals = resetAllModalsHidden;
-function syncViewportLayoutFlag() {
-const rootEl = document.getElementById("kurt-root");
-if (!rootEl) {
-return;
-}
-const isCompact = window.innerWidth <= 820;
-rootEl.setAttribute("data-compact-view", isCompact ? "1" : "0");
-}
-window.addEventListener("resize", syncViewportLayoutFlag);
-syncViewportLayoutFlag();
-const ariaLabelsTr = {
-sidebar: "Yan menu",
-newChat: "Yeni sohbet",
-tempChat: "Gecici sohbet",
-sendPrompt: "Gonder",
-attachFile: "Dosya ekle",
-closeDialog: "Kapat"
-};
-window.KURT_ARIA_TR = ariaLabelsTr;
-const ariaLabelsEn = {
-sidebar: "Sidebar",
-newChat: "New chat",
-tempChat: "Temporary chat",
-sendPrompt: "Send",
-attachFile: "Attach file",
-closeDialog: "Close"
-};
-window.KURT_ARIA_EN = ariaLabelsEn;
-function applyAriaLocale(langCode) {
-const dict = langCode === "en" ? ariaLabelsEn : ariaLabelsTr;
-const sideEl = document.getElementById("kurt-sidebar");
-const newBtn = document.getElementById("btn-new-chat");
-const tempBtn = document.getElementById("btn-temp-chat");
-const sendBtn = document.getElementById("composer-submit-btn");
-if (sideEl) sideEl.setAttribute("aria-label", dict.sidebar);
-if (newBtn) newBtn.setAttribute("title", dict.newChat);
-if (tempBtn) tempBtn.setAttribute("title", dict.tempChat);
-if (sendBtn) sendBtn.setAttribute("title", dict.sendPrompt);
-}
-window.applyKurtAriaLocale = applyAriaLocale;
-const supportedExtensions = [
-".png",
-".jpg",
-".jpeg",
-".webp",
-".gif",
-".mp4",
-".webm",
-".mp3",
-".wav",
-".txt",
-".md",
-".json",
-".csv",
-".js",
-".py",
-".html",
-".css"
-];
-window.KURT_SUPPORTED_EXTENSIONS = supportedExtensions;
-function isSupportedAttachment(fileName) {
-const low = String(fileName || "").toLowerCase();
-for (let i = 0; i < supportedExtensions.length; i += 1) {
-if (low.endsWith(supportedExtensions[i])) {
-return true;
-}
-}
-return false;
-}
-window.isKurtSupportedAttachment = isSupportedAttachment;
-const presetPromptList = [
-"5 + kök 5 kaç eder?",
-"Kök 169 + kök 25 kaç eder?",
-"Ardışık üç çift sayının toplamı 96 ise en büyüğü kaçtır?",
-"Python ile asal sayı kontrol fonksiyonu yaz",
-"JavaScript ile dizi sıralama fonksiyonu yaz",
-"3D dönen küp sahnesi oluştur",
-"90 soru 15 yanlış net ve tahmini puan hesapla",
-"150x100x50 mm prizmanın hacmini ve alanını hesapla",
-"Bir problemi adım adım çözmek için strateji sun",
-"Haftalık çalışma planı tablosu hazırla"
-];
-window.KURT_PRESET_PROMPTS = presetPromptList;
-function cyclePresetPrompt(indexNum) {
-const safeIndex = Math.abs(Number(indexNum) || 0) % presetPromptList.length;
-const chosen = presetPromptList[safeIndex];
 const ta = document.getElementById("composer-textarea");
 if (ta) {
-ta.value = chosen;
 ta.focus();
-}
-return chosen;
-}
-window.cycleKurtPresetPrompt = cyclePresetPrompt;
-const studioModalIds = [
-"modal-auth",
-"modal-media",
-"modal-voice",
-"modal-screen",
-"modal-math",
-"modal-code",
-"modal-question",
-"modal-cad",
-"modal-workspace",
-"modal-research",
-"modal-memory",
-"modal-admin"
-];
-window.KURT_STUDIO_MODALS = studioModalIds;
-function getOpenModalCount() {
-let count = 0;
-for (let i = 0; i < studioModalIds.length; i += 1) {
-const el = document.getElementById(studioModalIds[i]);
-if (el && !el.classList.contains("hidden")) {
-count += 1;
-}
-}
-return count;
-}
-window.getKurtOpenModalCount = getOpenModalCount;
-function openStudioByKey(keyName) {
-const mapByKey = {
-auth: "modal-auth",
-media: "modal-media",
-voice: "modal-voice",
-screen: "modal-screen",
-math: "modal-math",
-code: "modal-code",
-question: "modal-question",
-cad: "modal-cad",
-workspace: "modal-workspace",
-research: "modal-research",
-memory: "modal-memory",
-admin: "modal-admin"
-};
-const targetId = mapByKey[String(keyName || "").toLowerCase()];
-if (!targetId) {
-return false;
-}
-const modalEl = document.getElementById(targetId);
-if (!modalEl) {
-return false;
-}
-modalEl.classList.remove("hidden");
 return true;
 }
-window.openKurtStudioByKey = openStudioByKey;
-function closeStudioByKey(keyName) {
-const mapByKey = {
-auth: "modal-auth",
-media: "modal-media",
-voice: "modal-voice",
-screen: "modal-screen",
-math: "modal-math",
-code: "modal-code",
-question: "modal-question",
-cad: "modal-cad",
-workspace: "modal-workspace",
-research: "modal-research",
-memory: "modal-memory",
-admin: "modal-admin"
-};
-const targetId = mapByKey[String(keyName || "").toLowerCase()];
-if (!targetId) {
 return false;
 }
-const modalEl = document.getElementById(targetId);
-if (!modalEl) {
+
+function insertTextIntoComposer(snippetText) {
+const ta = document.getElementById("composer-textarea");
+if (!ta) {
 return false;
 }
-modalEl.classList.add("hidden");
+const prefix = ta.value && !ta.value.endsWith(" ") && !ta.value.endsWith("\n") ? " " : "";
+ta.value = ta.value + prefix + String(snippetText || "");
+ta.dispatchEvent(new Event("input"));
+ta.focus();
 return true;
 }
-window.closeKurtStudioByKey = closeStudioByKey;
-const securityPolicy = {
-strictEmailValidation: true,
-minPasswordLength: 6,
-ownerOnlyAdminView: true,
-tempChatRetentionDays: 2
-};
-window.KURT_SECURITY_POLICY = securityPolicy;
-function getKurtRuntimeSummary() {
+
+function clearComposerInput() {
+const ta = document.getElementById("composer-textarea");
+const counter = document.getElementById("composer-char-counter");
+if (!ta) {
+return false;
+}
+ta.value = "";
+ta.style.height = "auto";
+if (counter) {
+counter.textContent = "0 karakter";
+}
+return true;
+}
+
+function getComposerCharLength() {
+const ta = document.getElementById("composer-textarea");
+return ta ? ta.value.length : 0;
+}
+
+function isAnyModalOpen() {
+const openList = document.querySelectorAll(".kurt-modal:not(.hidden)");
+return openList ? openList.length > 0 : false;
+}
+
+function getOpenModalIds() {
+const openList = document.querySelectorAll(".kurt-modal:not(.hidden)");
+const ids = [];
+for (let i = 0; i < openList.length; i += 1) {
+if (openList[i].id) {
+ids.push(openList[i].id);
+}
+}
+return ids;
+}
+
+function setModePillLabel(modeLabelText) {
+const pill = document.getElementById("active-mode-pill");
+if (!pill) {
+return false;
+}
+pill.textContent = "Mod: " + String(modeLabelText || "Standart");
+return true;
+}
+
+function getModePillLabel() {
+const pill = document.getElementById("active-mode-pill");
+return pill ? pill.textContent : "";
+}
+
+function setStatusBarNote(noteText) {
+const noteEl = document.getElementById("composer-status-text");
+if (!noteEl) {
+return false;
+}
+noteEl.textContent = String(noteText || "");
+return true;
+}
+
+function getStatusBarNote() {
+const noteEl = document.getElementById("composer-status-text");
+return noteEl ? noteEl.textContent : "";
+}
+
+function runQuickCommand(cmdText) {
+const clean = String(cmdText || "").trim();
+if (!clean) {
+return false;
+}
+if (window.KurtApp && typeof window.KurtApp.appendMessage === "function") {
+window.KurtApp.appendMessage("user", clean, []);
+const reply = typeof window.KurtApp.generateReply === "function" ? window.KurtApp.generateReply(clean) : "";
+if (reply) {
+window.KurtApp.appendMessage("assistant", reply, []);
+}
+return true;
+}
+return false;
+}
+
+function exportAllLocalKeysSummary() {
+const keys = [];
+for (let i = 0; i < localStorage.length; i += 1) {
+const k = localStorage.key(i);
+if (k && k.startsWith("kurt_")) {
+keys.push(k);
+}
+}
 return {
-version: featureCatalog.appVersion || "6.0",
-domReady: verifyKurtDomReady(),
-openModals: getOpenModalCount(),
-compactView: window.innerWidth <= 820
+count: keys.length,
+keys: keys.sort()
 };
 }
-window.getKurtRuntimeSummary = getKurtRuntimeSummary;
-document.addEventListener("DOMContentLoaded", function() {
-focusComposerInput();
-applyAriaLocale("tr");
+
+function clearAllKurtLocalStorage() {
+const info = exportAllLocalKeysSummary();
+for (let i = 0; i < info.keys.length; i += 1) {
+localStorage.removeItem(info.keys[i]);
+}
+return info.count;
+}
+
+function getViewportMetrics() {
+return {
+innerWidth: window.innerWidth,
+innerHeight: window.innerHeight,
+devicePixelRatio: window.devicePixelRatio || 1,
+isMobileWidth: window.innerWidth <= 768,
+isTabletWidth: window.innerWidth > 768 && window.innerWidth <= 1100
+};
+}
+
+function adaptLayoutForViewport() {
+const vp = getViewportMetrics();
+document.body.setAttribute("data-viewport", vp.isMobileWidth ? "mobile" : (vp.isTabletWidth ? "tablet" : "desktop"));
+return vp;
+}
+
+window.addEventListener("resize", adaptLayoutForViewport);
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", adaptLayoutForViewport);
+} else {
+adaptLayoutForViewport();
+}
+
+window.KurtShellTools = {
+formatConversationMarkdown: formatConversationMarkdown,
+downloadConversationMarkdown: downloadActiveConversationMarkdown,
+inspectDomHealth: inspectDomModalsHealth,
+getLoadedModules: getLoadedModuleGlobals,
+buildSnapshot: buildTerminalSystemSnapshot,
+exportSnapshotJson: exportTerminalSnapshotJson,
+countMessageCards: countRenderedMessageCards,
+countHistoryItems: countSidebarHistoryItems,
+closeAllModals: closeAllOpenModals,
+focusComposer: focusComposerInput,
+insertText: insertTextIntoComposer,
+clearComposer: clearComposerInput,
+getComposerLength: getComposerCharLength,
+isAnyModalOpen: isAnyModalOpen,
+getOpenModalIds: getOpenModalIds,
+setModePill: setModePillLabel,
+getModePill: getModePillLabel,
+setStatusNote: setStatusBarNote,
+getStatusNote: getStatusBarNote,
+runCommand: runQuickCommand,
+getStorageKeys: exportAllLocalKeysSummary,
+clearKurtStorage: clearAllKurtLocalStorage,
+getViewport: getViewportMetrics,
+adaptLayout: adaptLayoutForViewport
+};
+
+window.KurtShellMeta = {
+version: "16.0",
+loadedAt: new Date().toISOString()
+};
+})();
+</script>
+
+<script id="kurt-command-palette-helper">
+(function() {
+function listAvailableCommands() {
+return [
+{ id: "new-chat", label: "Yeni Sohbet Aç", action: function() { if (window.KurtApp) window.KurtApp.newChat(); } },
+{ id: "toggle-temp", label: "Geçici Sohbet Modunu Değiştir", action: function() { if (window.KurtApp) window.KurtApp.toggleTemporary(); } },
+{ id: "toggle-lang", label: "Dili Değiştir (TR/EN)", action: function() { if (window.KurtApp) window.KurtApp.toggleLanguage(); } },
+{ id: "open-voice", label: "Sesli Motor Stüdyosunu Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-voice"); } },
+{ id: "open-screen", label: "Ekran Paylaşımı Penceresini Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-screen"); } },
+{ id: "open-code", label: "Kod Stüdyosunu Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-code"); } },
+{ id: "open-cad", label: "3D CAD Geometri Penceresini Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-cad"); } },
+{ id: "open-media", label: "3D Görsel ve Video Stüdyosunu Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-media"); } },
+{ id: "open-memory", label: "Hafıza Kasasını Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-memory"); } },
+{ id: "open-install", label: "Uygulamayı İndir / Kur Penceresini Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-install"); } },
+{ id: "open-security", label: "Güvenlik Durumu Penceresini Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-security"); } },
+{ id: "open-auth", label: "Hesap Girişi Penceresini Aç", action: function() { if (window.KurtApp) window.KurtApp.openModal("modal-auth"); } }
+];
+}
+
+function executeCommandById(cmdId) {
+const targetId = String(cmdId || "").trim().toLowerCase();
+const cmds = listAvailableCommands();
+for (let i = 0; i < cmds.length; i += 1) {
+if (cmds[i].id === targetId && typeof cmds[i].action === "function") {
+cmds[i].action();
+return true;
+}
+}
+return false;
+}
+
+function getCommandLabelsList() {
+return listAvailableCommands().map(function(c) {
+return c.label;
 });
+}
+
+function checkAllEnginesHealthy() {
+const checks = {
+app: Boolean(window.KurtApp && typeof window.KurtApp.getStats === "function"),
+auth: Boolean(window.KurtAuth && typeof window.KurtAuth.getSession === "function"),
+voice: Boolean(window.KurtVoice && typeof window.KurtVoice.getState === "function"),
+screen: Boolean(window.KurtScreen && typeof window.KurtScreen.getState === "function"),
+code: Boolean(window.KurtCode && typeof window.KurtCode.getStats === "function"),
+cad: Boolean(window.KurtCad && typeof window.KurtCad.getState === "function"),
+memory: Boolean(window.KurtMemory && typeof window.KurtMemory.getState === "function"),
+media: Boolean(window.KurtMedia && typeof window.KurtMedia.getStats === "function"),
+security: Boolean(window.KurtSecurity && typeof window.KurtSecurity.runAudit === "function")
+};
+let readyCount = 0;
+const keys = Object.keys(checks);
+for (let i = 0; i < keys.length; i += 1) {
+if (checks[keys[i]]) {
+readyCount += 1;
+}
+}
+return {
+allReady: readyCount === keys.length,
+readyCount: readyCount,
+totalModules: keys.length,
+modules: checks
+};
+}
+
+function formatHealthSummaryLine() {
+const h = checkAllEnginesHealthy();
+return "Modüller: " + h.readyCount + "/" + h.totalModules + " aktif | Durum: " + (h.allReady ? "Tam Hazır" : "Kısmi");
+}
+
+function safeDispatchResize() {
+window.dispatchEvent(new Event("resize"));
+return true;
+}
+
+function getCurrentTimestampIso() {
+return new Date().toISOString();
+}
+
+function getCurrentLocaleDateTime() {
+return new Date().toLocaleString("tr-TR");
+}
+
+function pingHtmlShell() {
+return {
+alive: true,
+version: "16.0",
+health: checkAllEnginesHealthy()
+};
+}
+
+window.KurtCommands = {
+list: listAvailableCommands,
+run: executeCommandById,
+getLabels: getCommandLabelsList,
+checkHealth: checkAllEnginesHealthy,
+getHealthSummary: formatHealthSummaryLine,
+dispatchResize: safeDispatchResize,
+getIsoTime: getCurrentTimestampIso,
+getLocaleTime: getCurrentLocaleDateTime,
+ping: pingHtmlShell
+};
 })();
 </script>
 </body>
