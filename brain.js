@@ -1,245 +1,227 @@
 (function() {
-const responseCache = new Map();
-const CACHE_LIMIT = 200;
+const answerCache = new Map();
+const MAX_CACHE = 300;
 
-function cacheGetOrCompute(key, computeFn) {
+function safeRun(fn, fallback) {
 try {
-if (responseCache.has(key)) {
-return responseCache.get(key);
+return fn();
+} catch (err) {
+return fallback;
 }
-const out = computeFn();
-if (responseCache.size >= CACHE_LIMIT) {
-const firstKey = responseCache.keys().next().value;
-responseCache.delete(firstKey);
 }
-responseCache.set(key, out);
+
+function cacheResult(key, builder) {
+return safeRun(function() {
+if (answerCache.has(key)) {
+return answerCache.get(key);
+}
+const out = builder();
+if (answerCache.size >= MAX_CACHE) {
+const oldest = answerCache.keys().next().value;
+answerCache.delete(oldest);
+}
+answerCache.set(key, out);
 return out;
-} catch (err) {
-return computeFn();
-}
+}, builder());
 }
 
-function safeEvalMath(expr) {
-try {
-const cleaned = String(expr || "")
-.replace(/,/g, ".")
-.replace(/\^/g, "**")
-.replace(/×/g, "*")
-.replace(/÷/g, "/")
-.replace(/[^0-9+\-*/().\s*]/g, "")
+function detectLanguage(text) {
+const raw = String(text || "");
+const low = raw.toLowerCase();
+if (
+low.includes("you speaking english") ||
+low.includes("speak english") ||
+low.includes("in english") ||
+low.includes("ingilizce konuş") ||
+low.includes("english please")
+) {
+return "en";
+}
+if (
+low.includes("türkçe konuş") ||
+low.includes("in turkish") ||
+low.includes("speak turkish")
+) {
+return "tr";
+}
+if (/^(hello|hi|hey|what is|how are you|who made you|write code|create a|solve|explain)\b/i.test(raw.trim())) {
+return "en";
+}
+return null;
+}
+
+function normalizeExpression(raw) {
+let expr = String(raw || "").toLowerCase();
+expr = expr.replace(/,/g, ".");
+expr = expr.replace(/×/g, "*").replace(/÷/g, "/");
+expr = expr.replace(/\^/g, "**");
+expr = expr.replace(/π|pi\b/g, "Math.PI");
+expr = expr.replace(/e\b/g, "Math.E");
+expr = expr.replace(/kök\s*\(\s*([0-9.+*/\-\s]+)\s*\)/gi, "Math.sqrt($1)");
+expr = expr.replace(/kök\s*([0-9]+(?:\.[0-9]+)?)/gi, "Math.sqrt($1)");
+expr = expr.replace(/√\s*\(\s*([0-9.+*/\-\s]+)\s*\)/g, "Math.sqrt($1)");
+expr = expr.replace(/√\s*([0-9]+(?:\.[0-9]+)?)/g, "Math.sqrt($1)");
+expr = expr.replace(/sqrt\s*\(\s*([0-9.+*/\-\s]+)\s*\)/gi, "Math.sqrt($1)");
+expr = expr.replace(/sqrt\s*([0-9]+(?:\.[0-9]+)?)/gi, "Math.sqrt($1)");
+expr = expr.replace(/mutlak\s*\(\s*([0-9.+*/\-\s]+)\s*\)/gi, "Math.abs($1)");
+expr = expr.replace(/sin\s*\(\s*([0-9.+*/\-\s]+)\s*\)/gi, "Math.sin(($1)*Math.PI/180)");
+expr = expr.replace(/cos\s*\(\s*([0-9.+*/\-\s]+)\s*\)/gi, "Math.cos(($1)*Math.PI/180)");
+return expr;
+}
+
+function evaluateMath(query) {
+return safeRun(function() {
+const q = String(query || "");
+if (!/[0-9√+\-*/^]|kök|sqrt|pi\b|π|mutlak|sin|cos/i.test(q)) {
+return null;
+}
+const stripped = normalizeExpression(q)
+.replace(/(kaç\s*eder|kaçtır|kaç|nedir|sonucu|hesapla|bul|what\s+is|equals|=|\?)/gi, " ")
+.replace(/[^0-9+\-*/().\sMathsqrPIabsincoE*]/g, " ")
+.replace(/\s+/g, " ")
 .trim();
-if (!cleaned || !/[0-9]/.test(cleaned)) {
+
+if (!stripped || !/[0-9]/.test(stripped)) {
 return null;
 }
-if (!/^[0-9+\-*/().\s*]+$/.test(cleaned)) {
+if (!/[+\-*/]|Math\./.test(stripped)) {
 return null;
-}
-const fn = new Function("\"use strict\"; return (" + cleaned + ");");
-const val = fn();
-if (typeof val === "number" && Number.isFinite(val)) {
-return Number(val.toFixed(6));
-}
-return null;
-} catch (err) {
-return null;
-}
 }
 
-function extractMath(text) {
-const raw = String(text || "").trim();
-const match = raw.match(/[0-9][0-9+\-*/().^×÷\s,]{1,100}[0-9]/);
-if (!match) {
+const fn = new Function("\"use strict\"; return (" + stripped + ");");
+const rawVal = fn();
+if (typeof rawVal !== "number" || !Number.isFinite(rawVal)) {
 return null;
 }
-const expr = match[0];
-const answer = safeEvalMath(expr);
-if (answer === null) {
-return null;
-}
-return { expr: expr.trim(), answer: answer };
+const rounded = Number(rawVal.toFixed(6));
+const approx = /kök|√|sqrt|pi\b|π|sin|cos/i.test(q) ? " (yaklaşık)" : "";
+return {
+promptText: q.replace(/\?/g, "").trim(),
+result: rounded,
+approx: approx
+};
+}, null);
 }
 
-function extractNumbers(text) {
-const list = String(text || "").match(/-?\d+(?:[.,]\d+)?/g) || [];
-return list.map(function(item) {
-return Number(item.replace(",", "."));
-}).filter(function(n) {
-return Number.isFinite(n);
+function evaluateNetAndScore(query) {
+return safeRun(function() {
+const low = String(query || "").toLowerCase();
+if (!low.includes("net") && !low.includes("puan")) {
+return null;
+}
+const nums = (String(query).match(/\d+(?:[.,]\d+)?/g) || []).map(function(n) {
+return Number(n.replace(",", "."));
 });
+if (nums.length < 2) {
+return null;
+}
+const correct = nums[0];
+const wrong = nums[1];
+const net = Number((correct - wrong / 3).toFixed(2));
+const base = nums[2] || 200;
+const coef = nums[3] || 3.5;
+const score = Number((base + net * coef).toFixed(2));
+return { correct: correct, wrong: wrong, net: net, score: score };
+}, null);
 }
 
-function detectTopic(query) {
+function buildQuestionSet(query, lang) {
 const low = String(query || "").toLowerCase();
-if (low.includes("3d") || low.includes("küp") || low.includes("piramit") || low.includes("modelleme") || low.includes("fusion")) {
-return "3d-modeling";
+const isEn = lang === "en";
+if (low.includes("geometri") || low.includes("üçgen") || low.includes("dikdörtgen") || low.includes("alan")) {
+return isEn
+? "Question (Geometry): A rectangle has sides 14 cm and 9 cm, and a triangle has base 12 cm and height 10 cm. Which area is larger?\n\nA) Rectangle (126 cm2)\nB) Triangle (60 cm2)\nC) Equal\nD) Cannot be determined\n\nSolution: 14 * 9 = 126 cm2 vs (12 * 10) / 2 = 60 cm2. Answer: A."
+: "Soru (Geometri): Kenarları 14 cm ve 9 cm olan dikdörtgen ile tabanı 12 cm, yüksekliği 10 cm olan üçgenin alanları karşılaştırılıyor.\n\nA) Dikdörtgen (126 cm2)\nB) Üçgen (60 cm2)\nC) Alanlar eşit\nD) Belirlenemez\n\nÇözüm: Dikdörtgen = 14 * 9 = 126 cm2; Üçgen = (12 * 10) / 2 = 60 cm2. Doğru şık: A.";
 }
-if (low.includes("video") || low.includes("animasyon") || low.includes("sahne") || low.includes("render")) {
-return "video-synthesis";
+if (low.includes("oran") || low.includes("yüzde") || low.includes("hız") || low.includes("yol")) {
+return isEn
+? "Question (Rate & Percent): A vehicle travels at 80 km/h for 2.5 hours. How far does it go?\n\nA) 160 km\nB) 180 km\nC) 200 km\nD) 220 km\n\nSolution: Distance = 80 * 2.5 = 200 km. Answer: C."
+: "Soru (Oran & Hız): Saatlik 80 km hızla 2,5 saat giden araç kaç km yol alır?\n\nA) 160 km\nB) 180 km\nC) 200 km\nD) 220 km\n\nÇözüm: Yol = 80 * 2,5 = 200 km. Doğru şık: C.";
 }
-if (low.includes("soru yaz") || low.includes("soru oluştur") || low.includes("sınav") || low.includes("lgs") || low.includes("olimpiyat")) {
-return "question-craft";
-}
-if (low.includes("kod") || low.includes("yazılım") || low.includes("javascript") || low.includes("python") || low.includes("html") || low.includes("css") || low.includes("hata")) {
-return "software-engineering";
-}
-if (low.includes("araştır") || low.includes("nedir") || low.includes("kimdir") || low.includes("nasıl çalışır") || low.includes("bilgi")) {
-return "research-analysis";
-}
-if (low.includes("devre") || low.includes("sensör") || low.includes("motor") || low.includes("esp32") || low.includes("arduino")) {
-return "embedded-systems";
-}
-return "general-intelligence";
+return isEn
+? "Question (Logic): The sum of three consecutive odd integers is 81. What is the largest?\n\nA) 25\nB) 27\nC) 29\nD) 31\n\nSolution: Middle = 81 / 3 = 27 -> 25, 27, 29. Largest = 29. Answer: C."
+: "Soru (Mantık): Ardışık üç tek tam sayının toplamı 81 ise en büyüğü kaçtır?\n\nA) 25\nB) 27\nC) 29\nD) 31\n\nÇözüm: Ortanca sayı = 81 / 3 = 27 -> 25, 27, 29. En büyüğü: 29. Doğru şık: C.";
 }
 
-function craftQuestion(query) {
-const low = String(query || "").toLowerCase();
-if (low.includes("geometri") || low.includes("alan") || low.includes("üçgen") || low.includes("dikdörtgen")) {
-return [
-"Soru (Geometri): Kenar uzunlukları 14 cm ve 9 cm olan dikdörtgen ile tabanı 12 cm, yüksekliği 10 cm olan üçgenin alanları karşılaştırılıyor.",
-"A) Dikdörtgenin alanı daha büyüktür",
-"B) Üçgenin alanı daha büyüktür",
-"C) İki şeklin alanı birbirine eşittir",
-"D) Verilen bilgilerle karşılaştırma yapılamaz",
-"Çözüm: Dikdörtgen alanı = 14 * 9 = 126 cm2; üçgen alanı = (12 * 10) / 2 = 60 cm2. Doğru yanıt: A."
-].join("\n");
-}
-if (low.includes("oran") || low.includes("yüzde") || low.includes("karışım") || low.includes("hız")) {
-return [
-"Soru (Oran & Orantı): Sabit 72 km/sa hızla ilerleyen bir araç 2 saat 15 dakika yol alıyor. Aynı yolu 1 saat 30 dakikada tamamlamak için hızı kaç km/sa olmalıdır?",
-"A) 96",
-"B) 100",
-"C) 108",
-"D) 120",
-"Çözüm: Yol = 72 * 2.25 = 162 km. 1.5 saatte aynı yol için hız = 162 / 1.5 = 108 km/sa. Doğru yanıt: C."
-].join("\n");
-}
-return [
-"Soru (Analitik Mantık): Ardışık dört çift tam sayının toplamı 100 ise bu sayıların en büyüğü ile en küçüğünün farkı kaçtır?",
-"A) 4",
-"B) 6",
-"C) 8",
-"D) 10",
-"Çözüm: Sayılar n, n+2, n+4, n+6 olsun. Toplam = 4n + 12 = 100 => 4n = 88 => n = 22. Sayılar 22, 24, 26, 28 olur; en büyük ile en küçük arasındaki fark 28 - 22 = 6'dır. Doğru yanıt: B."
-].join("\n");
-}
-
-function craftSoftware(query) {
+function buildCodeSnippet(query, lang) {
 const low = String(query || "").toLowerCase();
 if (low.includes("python")) {
-return [
-"def analyze_numbers(items):",
-"    valid = [float(x) for x in items if isinstance(x, (int, float)) and not isinstance(x, bool)]",
-"    if not valid:",
-"        return {\"count\": 0, \"total\": 0.0, \"average\": 0.0}",
-"    total = sum(valid)",
-"    return {\"count\": len(valid), \"total\": round(total, 4), \"average\": round(total / len(valid), 4)}"
-].join("\n");
+return "```python\ndef analyze_series(values):\n    nums = [float(x) for x in values if isinstance(x, (int, float)) and not isinstance(x, bool)]\n    if not nums:\n        return {\"count\": 0, \"sum\": 0.0, \"avg\": 0.0}\n    total = sum(nums)\n    return {\"count\": len(nums), \"sum\": round(total, 4), \"avg\": round(total / len(nums), 4)}\n```";
 }
 if (low.includes("html") || low.includes("css")) {
-return [
-"<section class=\"kurt-panel\">",
-"  <header class=\"kurt-panel-head\">KURT AI Modül Kartı</header>",
-"  <div class=\"kurt-panel-body\">Sade, okunabilir ve genişletilebilir arayüz bloğu.</div>",
-"</section>"
-].join("\n");
+return "```html\n<div class=\"kurt-card\">\n  <h3>KURT Module</h3>\n  <p>Clean and responsive component.</p>\n</div>\n```";
 }
-return [
-"function kurtSafePipeline(inputList, mapperFn) {",
-"  try {",
-"    if (!Array.isArray(inputList)) return [];",
-"    const fn = typeof mapperFn === \"function\" ? mapperFn : function(v) { return v; };",
-"    return inputList.map(function(item) {",
-"      try { return fn(item); } catch (err) { return null;",
-"    }).filter(function(out) { return out !== null && out !== undefined; });",
-"  } catch (err) {",
-"    return [];",
-"  }",
-"}"
-].join("\n");
+if (lang === "en") {
+return "```javascript\nfunction kurtAverage(list) {\n  const clean = Array.isArray(list) ? list.filter(Number.isFinite) : [];\n  if (clean.length === 0) return 0;\n  return Number((clean.reduce((a, b) => a + b, 0) / clean.length).toFixed(4));\n}\n```";
+}
+return "```javascript\nfunction kurtOrtalama(dizi) {\n  const temiz = Array.isArray(dizi) ? dizi.filter(Number.isFinite) : [];\n  if (temiz.length === 0) return 0;\n  return Number((temiz.reduce((a, b) => a + b, 0) / temiz.length).toFixed(4));\n}\n```";
 }
 
-function buildAnalogy(topic) {
-if (topic === "3d-modeling") {
-return "3D modelleme, üç boyutlu uzaydaki köşe noktalarını ışık ve perspektif kurallarıyla iki boyutlu ekrana iz düşürmeye benzer.";
-}
-if (topic === "video-synthesis") {
-return "Video üretimi, peş peşe akan karelerin zamana bağlı değişimiyle akıcı bir hareket algısı oluşturmaya benzer.";
-}
-if (topic === "software-engineering") {
-return "Sağlam yazılım, her parçası tek başına test edilebilir ve hata geldiğinde tüm sistemi devirmeden izole edebilen bir makine gibidir.";
-}
-if (topic === "question-craft") {
-return "İyi soru kurgusu, veriyi sadeleştiren ve çeldiricileri mantıksal adımlarla ayıklayan bir eleme süzgecine benzer.";
-}
-return "Etkili akıl yürütme, karmaşık bir hedefi önce ana yapı taşlarına ayırıp sonra adımları sırayla doğrulamaktır.";
-}
-
-function reasonAboutQuery(query, researchSummary, isVip, mediaSummary) {
+function generateAnswer(query, lang, isVip) {
 const q = String(query || "").trim();
 if (!q) {
-return "Lütfen bir soru, komut veya konu girin.";
+return lang === "en" ? "Please type a message." : "Lütfen bir mesaj yazın.";
 }
-const cacheKey = (isVip ? "VIP|" : "STD|") + q + "|" + String(researchSummary || "").slice(0, 90);
-return cacheGetOrCompute(cacheKey, function() {
-const topic = detectTopic(q);
-const mathObj = extractMath(q);
-const nums = extractNumbers(q);
-const sections = [];
+const activeLang = lang === "en" ? "en" : "tr";
+const key = activeLang + "|" + (isVip ? "1" : "0") + "|" + q.toLowerCase();
 
-sections.push("KURT AI • Geliştirici: Enes KURT | Konu: " + topic + (isVip ? " | Katman: VIP" : ""));
+return cacheResult(key, function() {
+const low = q.toLowerCase();
 
-if (mathObj) {
-sections.push("Matematik Hesabı: " + mathObj.expr + " = " + mathObj.answer);
-}
-
-if (nums.length > 0) {
-const sum = nums.reduce(function(a, b) { return a + b; }, 0);
-const avg = Number((sum / nums.length).toFixed(4));
-sections.push("Sayısal Veri Özeti: " + nums.length + " sayı | Toplam: " + Number(sum.toFixed(4)) + " | Ortalama: " + avg);
+if (low.includes("kim kurdu") || low.includes("kurucun") || low.includes("who made you") || low.includes("who created you")) {
+return activeLang === "en"
+? "I was created and developed by Enes KURT."
+: "Beni Enes KURT kurdu ve geliştirdi.";
 }
 
-if (researchSummary) {
-sections.push("Araştırma Sentezi: " + researchSummary);
+const mathRes = evaluateMath(q);
+if (mathRes) {
+if (activeLang === "en") {
+return "Result: " + mathRes.result + mathRes.approx;
+}
+return mathRes.promptText + " işleminin sonucu: **" + mathRes.result + "**" + mathRes.approx;
 }
 
-if (topic === "question-craft") {
-sections.push(craftQuestion(q));
-} else if (topic === "software-engineering") {
-sections.push("Örnek Yazılım Kodu:\n" + craftSoftware(q));
-} else if (topic === "3d-modeling") {
-sections.push("3D Üretim Yönlendirmesi: Görsel ve Video Stüdyosu üzerinden 3D perspektif sahnesi oluşturabilir, sahne açıklamasını özelleştirebilirsin.");
-} else if (topic === "video-synthesis") {
-sections.push("Video Üretim Yönlendirmesi: Görsel ve Video Stüdyosu üzerinden süre (3, 6 veya 10 saniye) ve stil seçerek oynatılabilir video üretebilirsin.");
-} else if (topic === "embedded-systems") {
-sections.push("Gömülü Sistem Analizi: Ortak toprak (GND) bağlantısı, besleme kararlılığı, lojik gerilim uyumu ve sensör/sürücü eşik değerleri birlikte kontrol edilmelidir.");
+const netRes = evaluateNetAndScore(q);
+if (netRes) {
+if (activeLang === "en") {
+return "Net: " + netRes.net + " (" + netRes.correct + " right, " + netRes.wrong + " wrong) | Estimated score: " + netRes.score;
+}
+return "Net hesabı: **" + netRes.net + "** (" + netRes.correct + " doğru, " + netRes.wrong + " yanlış) | Tahmini puan: **" + netRes.score + "**";
 }
 
-if (mediaSummary) {
-sections.push("Aktif Medya Bağlamı: " + mediaSummary);
+if (low.includes("soru") && (low.includes("yaz") || low.includes("oluştur") || low.includes("örnek") || low.includes("lgs") || low.includes("yks") || low.includes("question"))) {
+return buildQuestionSet(q, activeLang);
 }
 
-sections.push("Analoji: " + buildAnalogy(topic));
-
-const steps = [
-"1. Adım: Girdideki ana hedefi, verilen değerleri ve istenen sonucu netleştir.",
-"2. Adım: İlgili kural, formül veya akış adımlarını sırayla uygula.",
-"3. Adım: Çıktının tutarlılığını kontrol et ve sade özet çıkar."
-];
-if (isVip) {
-steps.push("4. Adım (VIP Derin Analiz): Alternatif çözüm yolunu, kenar durumları ve hata önleme adımlarını ekle.");
-steps.push("5. Adım (VIP Uygulama): Elde edilen sonucu doğrudan proje, sınav veya kod akışına aktar.");
+if (low.includes("kod") || low.includes("yazılım") || low.includes("code") || low.includes("script") || low.includes("python") || low.includes("javascript")) {
+return buildCodeSnippet(q, activeLang);
 }
-sections.push("Çözüm Adımları:\n" + steps.join("\n"));
 
-return sections.join("\n\n");
+if (low.includes("3d") || low.includes("görsel") || low.includes("video")) {
+return activeLang === "en"
+? "Open Visual & 3D Studio from the left menu to generate 3D scenes or record videos."
+: "Sol menüdeki **Görsel & 3D Stüdyo** bölümünden 3D sahne veya video oluşturabilirsiniz.";
+}
+
+if (activeLang === "en") {
+return isVip
+? "Detailed analysis for \"" + q + "\": Share exact numbers, code, or requirements and I will give you a complete step-by-step solution."
+: "Got it: \"" + q + "\". Ask for math, code, questions, or explanations anytime.";
+}
+
+return isVip
+? "\"" + q + "\" için detaylı analiz hazır: net sayıları, kodu veya problemi paylaşırsan adım adım tam çözümü çıkarayım."
+: "Mesajını aldım: \"" + q + "\". Matematik, kod, soru yazımı veya konu anlatımı isteyebilirsin.";
 });
 }
 
 window.KurtBrain = {
-reasonAboutQuery: reasonAboutQuery,
-safeEvalMath: safeEvalMath,
-craftQuestion: craftQuestion,
-craftSoftware: craftSoftware,
-detectTopic: detectTopic
+detectLanguage: detectLanguage,
+evaluateMath: evaluateMath,
+evaluateNetAndScore: evaluateNetAndScore,
+buildQuestionSet: buildQuestionSet,
+buildCodeSnippet: buildCodeSnippet,
+generateAnswer: generateAnswer
 };
 })();
