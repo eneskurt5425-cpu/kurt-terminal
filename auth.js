@@ -1,15 +1,19 @@
 (function() {
 const OWNER_EMAIL = "eneskurt5425@gmail.com";
-const SESSION_KEY = "kurt_auth_session_v6";
-const VIP_KEY = "kurt_vip_emails_v6";
-const LOGS_KEY = "kurt_auth_logs_v6";
-const USERS_KEY = "kurt_registered_users_v6";
-const AUDIT_KEY = "kurt_auth_audit_v6";
-const MAX_LOG_ITEMS = 300;
-const MAX_AUDIT_ITEMS = 300;
+const SESSION_KEY = "kurt_auth_session_v14";
+const VIP_KEY = "kurt_vip_emails_v14";
+const LOGS_KEY = "kurt_auth_logs_v14";
+const USERS_KEY = "kurt_registered_users_v14";
+const AUDIT_KEY = "kurt_auth_audit_v14";
+const FAILED_ATTEMPTS_KEY = "kurt_auth_failed_attempts_v14";
+const MAX_LOG_ITEMS = 500;
+const MAX_AUDIT_ITEMS = 500;
+const MAX_USERS_STORED = 400;
 const MIN_PASSWORD_LEN = 6;
+const MAX_EMAIL_LEN = 180;
+const MAX_FAILED_ATTEMPTS = 8;
 
-function safeCall(fn, fallbackVal) {
+function runSafe(fn, fallbackVal) {
 try {
 return fn();
 } catch (err) {
@@ -22,44 +26,66 @@ return String(rawEmail || "").trim().toLowerCase();
 }
 
 function normalizeText(rawText) {
-return String(rawText || "").replace(/\s+/g, " ").trim();
+return String(rawText || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function clampAuthNum(val, minVal, maxVal, fallbackVal) {
+const num = Number(val);
+if (!Number.isFinite(num)) {
+return fallbackVal;
+}
+if (num < minVal) {
+return minVal;
+}
+if (num > maxVal) {
+return maxVal;
+}
+return num;
 }
 
 function isValidEmail(rawEmail) {
 const cleaned = normalizeEmail(rawEmail);
-if (!cleaned || cleaned.length > 160) {
+if (!cleaned || cleaned.length > MAX_EMAIL_LEN) {
 return false;
 }
-if (cleaned.includes("..")) {
+if (cleaned.includes("..") || cleaned.startsWith(".") || cleaned.endsWith(".")) {
 return false;
 }
 return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(cleaned);
 }
 
-function checkPasswordStrength(rawPassword) {
+function evaluatePasswordRules(rawPassword) {
 const pw = String(rawPassword || "");
 const trimmed = pw.trim();
 if (trimmed.length < MIN_PASSWORD_LEN) {
 return {
 ok: false,
 score: 0,
+level: "weak",
 reason: "Şifre en az 6 karakter olmalıdır."
 };
 }
 let score = 1;
 if (trimmed.length >= 8) score += 1;
-if (/[A-Z]/.test(trimmed)) score += 1;
+if (trimmed.length >= 12) score += 1;
+if (/[A-ZÇĞİÖŞÜ]/.test(trimmed) && /[a-zçğıöşü]/.test(trimmed)) score += 1;
 if (/[0-9]/.test(trimmed)) score += 1;
-if (/[^a-zA-Z0-9]/.test(trimmed)) score += 1;
+if (/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/.test(trimmed)) score += 1;
+
+let level = "medium";
+if (score >= 5) level = "strong";
+else if (score <= 2) level = "basic";
+
 return {
 ok: true,
 score: score,
+level: level,
 reason: ""
 };
 }
 
-function readJson(storageKey, fallbackVal) {
-return safeCall(function() {
+function readStorageJson(storageKey, fallbackVal) {
+return runSafe(function() {
 const raw = localStorage.getItem(storageKey);
 if (!raw) {
 return fallbackVal;
@@ -69,20 +95,21 @@ return parsed !== null && parsed !== undefined ? parsed : fallbackVal;
 }, fallbackVal);
 }
 
-function writeJson(storageKey, dataValue) {
-return safeCall(function() {
+function writeStorageJson(storageKey, dataValue) {
+return runSafe(function() {
 localStorage.setItem(storageKey, JSON.stringify(dataValue));
 return true;
 }, false);
 }
 
-let currentSession = readJson(SESSION_KEY, {
+let currentSession = readStorageJson(SESSION_KEY, {
 email: "",
 provider: "",
-signedInAt: ""
+signedInAt: "",
+sessionToken: ""
 });
 
-let vipAllowList = readJson(VIP_KEY, [OWNER_EMAIL]);
+let vipAllowList = readStorageJson(VIP_KEY, [OWNER_EMAIL]);
 if (!Array.isArray(vipAllowList) || vipAllowList.length === 0) {
 vipAllowList = [OWNER_EMAIL];
 }
@@ -90,43 +117,75 @@ if (!vipAllowList.includes(OWNER_EMAIL)) {
 vipAllowList.unshift(OWNER_EMAIL);
 }
 
-let registeredUsers = readJson(USERS_KEY, []);
+let registeredUsers = readStorageJson(USERS_KEY, []);
 if (!Array.isArray(registeredUsers)) {
 registeredUsers = [];
 }
 
-function appendAuditEvent(eventType, detailText) {
-const auditList = readJson(AUDIT_KEY, []);
+let failedAttemptsMap = readStorageJson(FAILED_ATTEMPTS_KEY, {});
+if (!failedAttemptsMap || typeof failedAttemptsMap !== "object") {
+failedAttemptsMap = {};
+}
+
+function generateSessionTag() {
+const randPart = Math.random().toString(36).slice(2, 10);
+return "sess_" + Date.now().toString(36) + "_" + randPart;
+}
+
+function appendAuditRecord(eventType, detailText) {
+const auditList = readStorageJson(AUDIT_KEY, []);
 auditList.push({
+id: "aud_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
 event: normalizeText(eventType) || "auth_event",
 detail: normalizeText(detailText) || "",
-actor: normalizeEmail(currentSession.email) || currentSession.provider || "guest",
+actor: normalizeEmail(currentSession.email) || normalizeText(currentSession.provider) || "guest",
 timestamp: new Date().toLocaleString("tr-TR")
 });
 if (auditList.length > MAX_AUDIT_ITEMS) {
 auditList.shift();
 }
-writeJson(AUDIT_KEY, auditList);
+writeStorageJson(AUDIT_KEY, auditList);
 }
 
-function upsertUserRecord(emailAddress, authProvider) {
+function recordFailedAttempt(identifierKey) {
+const key = normalizeEmail(identifierKey) || "guest";
+const prev = Number(failedAttemptsMap[key]) || 0;
+failedAttemptsMap[key] = prev + 1;
+writeStorageJson(FAILED_ATTEMPTS_KEY, failedAttemptsMap);
+return failedAttemptsMap[key];
+}
+
+function clearFailedAttempts(identifierKey) {
+const key = normalizeEmail(identifierKey) || "guest";
+if (failedAttemptsMap[key] !== undefined) {
+delete failedAttemptsMap[key];
+writeStorageJson(FAILED_ATTEMPTS_KEY, failedAttemptsMap);
+}
+}
+
+function getFailedAttemptCount(identifierKey) {
+const key = normalizeEmail(identifierKey) || "guest";
+return Number(failedAttemptsMap[key]) || 0;
+}
+
+function upsertUserProfile(emailAddress, authProvider) {
 const cleanMail = normalizeEmail(emailAddress);
 const prov = normalizeText(authProvider) || "email";
 const nowLabel = new Date().toLocaleString("tr-TR");
 if (!cleanMail) {
 return;
 }
-let found = false;
+let matched = false;
 for (let i = 0; i < registeredUsers.length; i += 1) {
 if (normalizeEmail(registeredUsers[i].email) === cleanMail) {
 registeredUsers[i].provider = prov;
 registeredUsers[i].lastSeen = nowLabel;
 registeredUsers[i].visits = (Number(registeredUsers[i].visits) || 1) + 1;
-found = true;
+matched = true;
 break;
 }
 }
-if (!found) {
+if (!matched) {
 registeredUsers.push({
 email: cleanMail,
 provider: prov,
@@ -135,37 +194,42 @@ lastSeen: nowLabel,
 visits: 1
 });
 }
-if (registeredUsers.length > 250) {
+if (registeredUsers.length > MAX_USERS_STORED) {
 registeredUsers.shift();
 }
-writeJson(USERS_KEY, registeredUsers);
+writeStorageJson(USERS_KEY, registeredUsers);
 }
 
 function signInWithEmail(emailInput, passwordInput) {
 const cleanEmail = normalizeEmail(emailInput);
 if (!isValidEmail(cleanEmail)) {
-appendAuditEvent("email_login_rejected", "Invalid email format attempted");
+const failCount = recordFailedAttempt(cleanEmail || "invalid_email");
+appendAuditRecord("email_login_rejected", "Invalid email format (#" + failCount + ")");
 return {
 ok: false,
 error: "Lütfen geçerli bir e-posta adresi girin (ör. kullanici@gmail.com)."
 };
 }
-const pwCheck = checkPasswordStrength(passwordInput);
+const pwCheck = evaluatePasswordRules(passwordInput);
 if (!pwCheck.ok) {
-appendAuditEvent("password_login_rejected", "Weak or short password for " + cleanEmail);
+const failCount = recordFailedAttempt(cleanEmail);
+appendAuditRecord("password_login_rejected", "Password rule failed for " + cleanEmail + " (#" + failCount + ")");
 return {
 ok: false,
 error: pwCheck.reason
 };
 }
+
+clearFailedAttempts(cleanEmail);
 currentSession = {
 email: cleanEmail,
 provider: "email",
-signedInAt: new Date().toLocaleString("tr-TR")
+signedInAt: new Date().toLocaleString("tr-TR"),
+sessionToken: generateSessionTag()
 };
-writeJson(SESSION_KEY, currentSession);
-upsertUserRecord(cleanEmail, "email");
-appendAuditEvent("email_login_success", "Signed in via email: " + cleanEmail);
+writeStorageJson(SESSION_KEY, currentSession);
+upsertUserProfile(cleanEmail, "email");
+appendAuditRecord("email_login_success", "Signed in via email: " + cleanEmail);
 return {
 ok: true,
 session: getSession()
@@ -177,10 +241,11 @@ const cleanProvider = normalizeText(providerName) || "Google";
 currentSession = {
 email: "",
 provider: cleanProvider,
-signedInAt: new Date().toLocaleString("tr-TR")
+signedInAt: new Date().toLocaleString("tr-TR"),
+sessionToken: generateSessionTag()
 };
-writeJson(SESSION_KEY, currentSession);
-appendAuditEvent("social_login", "Signed in via provider: " + cleanProvider);
+writeStorageJson(SESSION_KEY, currentSession);
+appendAuditRecord("social_login", "Signed in via provider: " + cleanProvider);
 return {
 ok: true,
 session: getSession()
@@ -189,13 +254,15 @@ session: getSession()
 
 function signOutSession() {
 const prevEmail = normalizeEmail(currentSession.email);
+const prevProvider = normalizeText(currentSession.provider);
 currentSession = {
 email: "",
 provider: "",
-signedInAt: ""
+signedInAt: "",
+sessionToken: ""
 };
-writeJson(SESSION_KEY, currentSession);
-appendAuditEvent("sign_out", prevEmail || "guest");
+writeStorageJson(SESSION_KEY, currentSession);
+appendAuditRecord("sign_out", prevEmail || prevProvider || "guest");
 return getSession();
 }
 
@@ -203,7 +270,8 @@ function getSession() {
 return {
 email: normalizeEmail(currentSession.email),
 provider: normalizeText(currentSession.provider),
-signedInAt: normalizeText(currentSession.signedInAt)
+signedInAt: normalizeText(currentSession.signedInAt),
+sessionToken: normalizeText(currentSession.sessionToken)
 };
 }
 
@@ -264,8 +332,8 @@ return "Lütfen geçerli bir e-posta adresi girin.";
 }
 if (!isEmailVip(cleanTarget)) {
 vipAllowList.push(cleanTarget);
-writeJson(VIP_KEY, vipAllowList);
-appendAuditEvent("vip_added", cleanTarget);
+writeStorageJson(VIP_KEY, vipAllowList);
+appendAuditRecord("vip_added", cleanTarget);
 }
 return cleanTarget + " VIP listesine eklendi.";
 }
@@ -283,8 +351,8 @@ vipAllowList = vipAllowList.filter(function(item) {
 return normalizeEmail(item) !== cleanTarget;
 });
 if (vipAllowList.length !== beforeCount) {
-writeJson(VIP_KEY, vipAllowList);
-appendAuditEvent("vip_removed", cleanTarget);
+writeStorageJson(VIP_KEY, vipAllowList);
+appendAuditRecord("vip_removed", cleanTarget);
 }
 return cleanTarget + " VIP listesinden çıkarıldı.";
 }
@@ -301,8 +369,8 @@ if (!isOwner()) {
 return "Bu işlem yalnızca kurucu hesaba özeldir.";
 }
 vipAllowList = [OWNER_EMAIL];
-writeJson(VIP_KEY, vipAllowList);
-appendAuditEvent("vip_reset", OWNER_EMAIL);
+writeStorageJson(VIP_KEY, vipAllowList);
+appendAuditRecord("vip_reset", OWNER_EMAIL);
 return "Diğer VIP kayıtları temizlendi.";
 }
 
@@ -316,25 +384,25 @@ if (!cleanPrompt && !cleanReply) {
 return false;
 }
 const who = normalizeText(userLabel) || getActiveDisplayLabel() || "Misafir";
-const logs = readJson(LOGS_KEY, []);
+const logs = readStorageJson(LOGS_KEY, []);
 logs.push({
 id: "log_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
 user: who,
 prompt: cleanPrompt,
-reply: cleanReply.slice(0, 400),
+reply: cleanReply.slice(0, 600),
 time: new Date().toLocaleString("tr-TR")
 });
 if (logs.length > MAX_LOG_ITEMS) {
 logs.shift();
 }
-return writeJson(LOGS_KEY, logs);
+return writeStorageJson(LOGS_KEY, logs);
 }
 
 function getLogs() {
 if (!isOwner()) {
 return [];
 }
-const logs = readJson(LOGS_KEY, []);
+const logs = readStorageJson(LOGS_KEY, []);
 return Array.isArray(logs) ? logs.slice() : [];
 }
 
@@ -349,7 +417,7 @@ function getAuditTrail() {
 if (!isOwner()) {
 return [];
 }
-const trail = readJson(AUDIT_KEY, []);
+const trail = readStorageJson(AUDIT_KEY, []);
 return Array.isArray(trail) ? trail.slice() : [];
 }
 
@@ -357,8 +425,8 @@ function clearLogs() {
 if (!isOwner()) {
 return "Bu işlem yalnızca kurucu hesaba özeldir.";
 }
-writeJson(LOGS_KEY, []);
-appendAuditEvent("logs_cleared", "Admin cleared conversation logs");
+writeStorageJson(LOGS_KEY, []);
+appendAuditRecord("logs_cleared", "Owner cleared conversation logs");
 return "Sohbet kayıtları temizlendi.";
 }
 
@@ -395,7 +463,7 @@ lines.push("");
 lines.push("--- Kullananlar ---");
 for (let i = 0; i < users.length; i += 1) {
 const u = users[i];
-lines.push((i + 1) + ". " + u.email + " | Yöntem: " + u.provider + " | Son görülme: " + u.lastSeen);
+lines.push((i + 1) + ". " + u.email + " | Yöntem: " + u.provider + " | Ziyaret: " + (u.visits || 1) + " | Son görülme: " + u.lastSeen);
 }
 }
 if (logs.length > 0) {
@@ -419,7 +487,8 @@ provider: sess.provider || "none",
 isOwner: isOwner(),
 isVip: isVip(),
 vipCount: isOwner() ? getVipList().length : 0,
-logCount: isOwner() ? getLogs().length : 0
+logCount: isOwner() ? getLogs().length : 0,
+userCount: isOwner() ? getRegisteredUsers().length : 0
 };
 }
 
@@ -465,17 +534,17 @@ return JSON.stringify(snapshot, null, 2);
 
 function validateLoginPayload(emailVal, passVal) {
 const mailOk = isValidEmail(emailVal);
-const passOk = checkPasswordStrength(passVal).ok;
+const passCheck = evaluatePasswordRules(passVal);
 if (!mailOk) {
 return {
 valid: false,
 message: "Geçerli bir e-posta adresi girin."
 };
 }
-if (!passOk) {
+if (!passCheck.ok) {
 return {
 valid: false,
-message: "Şifre en az 6 karakter olmalıdır."
+message: passCheck.reason
 };
 }
 return {
@@ -483,6 +552,168 @@ valid: true,
 message: "Geçerli giriş bilgileri."
 };
 }
+
+function syncAdminUiVisibility() {
+runSafe(function() {
+const adminBtn = document.getElementById("btn-open-admin");
+const adminModal = document.getElementById("modal-admin");
+const ownerFlag = isOwner();
+if (adminBtn) {
+adminBtn.classList.toggle("hidden", !ownerFlag);
+}
+if (!ownerFlag && adminModal) {
+adminModal.classList.add("hidden");
+}
+});
+}
+
+function refreshAdminPanelDom() {
+runSafe(function() {
+if (!isOwner()) {
+return;
+}
+const vipListEl = document.getElementById("admin-vip-list");
+const logsListEl = document.getElementById("admin-logs-list");
+if (vipListEl) {
+const vips = getVipList();
+vipListEl.textContent = vips.length > 0 ? vips.join("\n") : "-";
+}
+if (logsListEl) {
+const logs = getLogs();
+if (logs.length === 0) {
+logsListEl.textContent = "Henüz kayıt yok.";
+} else {
+const lines = logs.map(function(entry, idx) {
+return (idx + 1) + ". [" + (entry.time || "") + "] " + (entry.user || "Misafir") + "\nSoru: " + (entry.prompt || "") + "\nYanıt: " + (entry.reply || "");
+});
+logsListEl.textContent = lines.join("\n\n");
+}
+}
+});
+}
+
+function bindAuthAndAdminDom() {
+runSafe(function() {
+const authModal = document.getElementById("modal-auth");
+const openAuthBtn = document.getElementById("btn-open-auth");
+const closeAuthBtn = document.getElementById("btn-close-auth");
+const submitAuthBtn = document.getElementById("btn-submit-auth");
+const emailInput = document.getElementById("auth-email-field");
+const passInput = document.getElementById("auth-password-field");
+const alertBox = document.getElementById("auth-alert");
+
+const adminModal = document.getElementById("modal-admin");
+const openAdminBtn = document.getElementById("btn-open-admin");
+const closeAdminBtn = document.getElementById("btn-close-admin");
+const addVipBtn = document.getElementById("btn-admin-vip-add");
+const removeVipBtn = document.getElementById("btn-admin-vip-remove");
+const vipInput = document.getElementById("admin-vip-email-input");
+
+if (openAuthBtn && authModal) {
+openAuthBtn.addEventListener("click", function() {
+if (alertBox) alertBox.classList.add("hidden");
+authModal.classList.remove("hidden");
+if (emailInput) emailInput.focus();
+});
+}
+
+if (closeAuthBtn && authModal) {
+closeAuthBtn.addEventListener("click", function() {
+authModal.classList.add("hidden");
+});
+}
+
+if (submitAuthBtn) {
+submitAuthBtn.addEventListener("click", function() {
+const mVal = emailInput ? emailInput.value : "";
+const pVal = passInput ? passInput.value : "";
+const res = signInWithEmail(mVal, pVal);
+if (!res.ok) {
+if (alertBox) {
+alertBox.textContent = res.error;
+alertBox.classList.remove("hidden");
+}
+return;
+}
+if (alertBox) alertBox.classList.add("hidden");
+if (emailInput) emailInput.value = "";
+if (passInput) passInput.value = "";
+syncAdminUiVisibility();
+refreshAdminPanelDom();
+if (authModal) authModal.classList.add("hidden");
+if (window.KurtApp && typeof window.KurtApp.refreshAuth === "function") {
+window.KurtApp.refreshAuth();
+}
+});
+}
+
+const socialButtons = document.querySelectorAll(".kurt-btn-social");
+for (let i = 0; i < socialButtons.length; i += 1) {
+socialButtons[i].addEventListener("click", function() {
+const prov = socialButtons[i].getAttribute("data-auth-provider") || "Google";
+signInWithProvider(prov);
+syncAdminUiVisibility();
+if (authModal) authModal.classList.add("hidden");
+if (window.KurtApp && typeof window.KurtApp.refreshAuth === "function") {
+window.KurtApp.refreshAuth();
+}
+});
+}
+
+if (openAdminBtn && adminModal) {
+openAdminBtn.addEventListener("click", function() {
+if (!isOwner()) {
+return;
+}
+refreshAdminPanelDom();
+adminModal.classList.remove("hidden");
+});
+}
+
+if (closeAdminBtn && adminModal) {
+closeAdminBtn.addEventListener("click", function() {
+adminModal.classList.add("hidden");
+});
+}
+
+if (addVipBtn && vipInput) {
+addVipBtn.addEventListener("click", function() {
+if (!isOwner()) return;
+const val = vipInput.value;
+if (val.trim()) {
+addVip(val);
+vipInput.value = "";
+refreshAdminPanelDom();
+}
+});
+}
+
+if (removeVipBtn && vipInput) {
+removeVipBtn.addEventListener("click", function() {
+if (!isOwner()) return;
+const val = vipInput.value;
+if (val.trim()) {
+removeVip(val);
+vipInput.value = "";
+refreshAdminPanelDom();
+}
+});
+}
+
+syncAdminUiVisibility();
+refreshAdminPanelDom();
+});
+}
+
+function initAuthModule() {
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", bindAuthAndAdminDom);
+} else {
+bindAuthAndAdminDom();
+}
+}
+
+initAuthModule();
 
 function createAuthController() {
 return {
@@ -492,6 +723,7 @@ signInWithProvider: signInWithProvider,
 loginEmail: signInWithEmail,
 loginSocial: signInWithProvider,
 signOutSession: signOutSession,
+signOut: signOutSession,
 getSession: getSession,
 getActiveDisplayLabel: getActiveDisplayLabel,
 isOwner: isOwner,
@@ -513,7 +745,10 @@ maskEmailAddress: maskEmailAddress,
 isProviderSupported: isProviderSupported,
 getSessionDurationHint: getSessionDurationHint,
 exportAdminSnapshotJson: exportAdminSnapshotJson,
-validateLoginPayload: validateLoginPayload
+validateLoginPayload: validateLoginPayload,
+evaluatePasswordRules: evaluatePasswordRules,
+getFailedAttemptCount: getFailedAttemptCount,
+refreshAdminPanel: refreshAdminPanelDom
 };
 }
 
@@ -521,7 +756,7 @@ const authInstance = createAuthController();
 window.KurtAuth = authInstance;
 window.KurtAuthMeta = {
 ownerEmail: OWNER_EMAIL,
-version: "6.0",
+version: "14.0",
 loadedAt: new Date().toISOString()
 };
 function verifyKurtAuth() {
@@ -533,4 +768,44 @@ signOutSession();
 return Boolean(badCheck && badCheck.ok === false && ownerCheck && ownerCheck.ok === true && ownerFlag && vipFlag);
 }
 window.verifyKurtAuth = verifyKurtAuth;
+function getOwnerEmailConstant() {
+return OWNER_EMAIL;
+}
+window.getKurtOwnerEmail = getOwnerEmailConstant;
+function getMaxFailedAttemptsLimit() {
+return MAX_FAILED_ATTEMPTS;
+}
+window.getKurtMaxFailedAttempts = getMaxFailedAttemptsLimit;
+function isCurrentUserSignedIn() {
+const s = getSession();
+return Boolean(s.email || s.provider);
+}
+window.isKurtUserSignedIn = isCurrentUserSignedIn;
+function getCurrentSessionProvider() {
+const s = getSession();
+return s.provider || (s.email ? "email" : "none");
+}
+window.getKurtSessionProvider = getCurrentSessionProvider;
+function getCurrentSessionToken() {
+const s = getSession();
+return s.sessionToken || "";
+}
+window.getKurtSessionToken = getCurrentSessionToken;
+function countVipMembers() {
+return isOwner() ? vipAllowList.length : 0;
+}
+window.countKurtVipMembers = countVipMembers;
+function countRegisteredUsersSafe() {
+return isOwner() ? registeredUsers.length : 0;
+}
+window.countKurtRegisteredUsers = countRegisteredUsersSafe;
+function pingAuthModule() {
+return {
+alive: true,
+version: "14.0",
+signedIn: isCurrentUserSignedIn(),
+isOwner: isOwner()
+};
+}
+window.pingKurtAuthModule = pingAuthModule;
 })();
