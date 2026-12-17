@@ -3,480 +3,366 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="author" content="Enes KURT">
-<meta name="google-site-verification" content="zJvW9ofTq0VeNR20k9P96hkZHHM_pHQgmHOAanP6vyU" />
-<title>KURT AI — Kognitif Uyum ve Reaksiyon Terminali | Enes KURT</title>
+<meta name="google-site-verification" content="thLCy510EbuebEYxhmOFPiBQjls6isV6QdZhGazG1cU" />
+<title>KURT</title>
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="themes.css">
 </head>
 <body>
-<div id="ambient-bg" aria-hidden="true"></div>
-
-<div id="lang-modal" class="modal-backdrop">
-<div class="modal-card">
-<div class="modal-brand-row">
-<canvas id="kurt-logo-modal" width="54" height="54"></canvas>
-<div>
-<h2>KURT AI — Dil Seçimi</h2>
-<p>Kurucu: Enes KURT. Çalışma dilini seçin; sohbet sırasında sesli veya yazılı olarak değiştirebilirsiniz.</p>
+<div id="kurt-root" class="kurt-app">
+<aside id="kurt-sidebar" class="kurt-sidebar">
+<div class="kurt-sidebar-header">
+<button id="btn-new-chat" class="kurt-new-chat-btn" type="button">+ Yeni sohbet</button>
+<button id="btn-collapse-sidebar" class="kurt-icon-btn" type="button" title="Menüyü kapat">☰</button>
+</div>
+<div class="kurt-sidebar-body">
+<div id="lbl-chats-section" class="kurt-section-title">Sohbetler</div>
+<div id="chat-history-container" class="kurt-history-list"></div>
+<div id="lbl-tools-section" class="kurt-section-title">Araçlar</div>
+<div class="kurt-tool-stack">
+<button id="btn-open-media-studio" class="kurt-sidebar-btn" type="button">Görsel, 3D &amp; Video Stüdyosu</button>
+<button id="btn-open-voice-studio" class="kurt-sidebar-btn" type="button">Sesli Konuşma &amp; Kesinti</button>
+<button id="btn-open-screen-studio" class="kurt-sidebar-btn" type="button">Ekran Paylaşımı &amp; Kare Analizi</button>
+<button id="btn-open-math-studio" class="kurt-sidebar-btn" type="button">Matematik &amp; Puan/Net Motoru</button>
+<button id="btn-open-code-studio" class="kurt-sidebar-btn" type="button">Yazılım &amp; Kod Laboratuvarı</button>
+<button id="btn-open-question-studio" class="kurt-sidebar-btn" type="button">Soru &amp; Deneme Üretici</button>
+<button id="btn-open-cad-studio" class="kurt-sidebar-btn" type="button">3D Geometri &amp; Model Motoru</button>
+<button id="btn-open-workspace-studio" class="kurt-sidebar-btn" type="button">Planlayıcı, Not &amp; CSV Tablo</button>
+<button id="btn-open-research-studio" class="kurt-sidebar-btn" type="button">Araştırma &amp; Kavram Analizi</button>
+<button id="btn-open-memory-studio" class="kurt-sidebar-btn" type="button">Hafıza &amp; Oturum Kasası</button>
 </div>
 </div>
-<select id="lang-select">
-<option value="tr">Türkçe (TR)</option>
-<option value="en">English (EN)</option>
-<option value="de">Deutsch (DE)</option>
-<option value="fr">Français (FR)</option>
-<option value="es">Español (ES)</option>
-<option value="ar">العربية (AR)</option>
-<option value="ru">Русский (RU)</option>
-<option value="ja">日本語 (JA)</option>
-<option value="zh">中文 (ZH)</option>
-<option value="ko">한국어 (KO)</option>
-<option value="it">Italiano (IT)</option>
-<option value="pt">Português (PT)</option>
-<option value="az">Azərbaycan (AZ)</option>
-</select>
-<button id="lang-confirm-btn" class="btn-primary" type="button">Onayla ve Devam Et</button>
-</div>
-</div>
-
-<div id="auth-modal" class="modal-backdrop hidden">
-<div class="modal-card">
-<h2>KURT AI Oturum Girişi</h2>
-<p>E-posta ile oturum açın veya hızlı oturum ile devam edin.</p>
-<input id="auth-email-input" type="email" placeholder="E-posta adresiniz">
-<input id="auth-pass-input" type="password" placeholder="Şifre (isteğe bağlı)">
-<button id="email-login-btn" class="btn-primary" type="button">E-posta ile Giriş</button>
-<div class="social-grid">
-<button class="btn-secondary social-login-btn" data-provider="Google" type="button">Google</button>
-<button class="btn-secondary social-login-btn" data-provider="Instagram" type="button">Instagram</button>
-<button class="btn-secondary social-login-btn" data-provider="Facebook" type="button">Facebook</button>
-<button class="btn-secondary social-login-btn" data-provider="TikTok" type="button">TikTok</button>
-</div>
-<button id="guest-continue-btn" class="btn-ghost" type="button">Hızlı Oturum Başlat</button>
-</div>
-</div>
-
-<div class="app-shell">
-<aside class="sidebar">
-<div class="brand-box">
-<div class="brand-header-flex">
-<canvas id="kurt-logo-sidebar" width="46" height="46"></canvas>
-<div>
-<span class="brand-mark">KURT AI</span>
-<span class="brand-sub">Kurucu: Enes KURT • Kognitif Terminal</span>
-</div>
-</div>
-<span id="tier-indicator-pill" class="tier-pill">Katman: Standart</span>
-</div>
-
-<div class="controls-stack">
-<button id="temp-chat-btn" class="btn-secondary" type="button">Geçici Sohbet: Kapalı</button>
-<button id="voice-listen-btn" class="btn-secondary" type="button">Sesli Dinleme: Kapalı</button>
-<button id="voice-speak-btn" class="btn-secondary" type="button">Sesli Yanıt: Açık</button>
-<button id="screen-share-btn" class="btn-secondary" type="button">Ekran Paylaş</button>
-<button id="screen-snap-btn" class="btn-secondary" type="button">Ekran Karesi Analiz Et</button>
-<button id="toggle-media-studio-btn" class="btn-secondary" type="button">Görsel, 3D &amp; Video Stüdyo</button>
-<button id="toggle-test-builder-btn" class="btn-secondary" type="button">Test ve Analiz Paneli</button>
-<button id="toggle-connectors-studio-btn" class="btn-secondary" type="button">Bağlayıcılar Merkezi</button>
-<button id="open-sheet-btn" class="btn-secondary" type="button">E-Tablo ve CSV Editörü</button>
-<button id="toggle-olympiad-btn" class="btn-secondary" type="button">Olimpiyat &amp; LGS Laboratuvarı</button>
-<button id="toggle-circuits-btn" class="btn-secondary" type="button">Devre &amp; Sensör Hesaplayıcı</button>
-<button id="toggle-planner-btn" class="btn-secondary" type="button">Planlayıcı &amp; Odak Sayacı</button>
-<button id="toggle-translator-btn" class="btn-secondary" type="button">Çok Dilli Çeviri &amp; Sözlük</button>
-<button id="toggle-exporter-btn" class="btn-secondary" type="button">Rapor &amp; Yedek Merkezi</button>
-<button id="open-auth-btn" class="btn-ghost" type="button">Hesap / Giriş</button>
-</div>
-
-<div class="panel-section">
-<h3>Ses ve Kesinti Tercihleri</h3>
-<div id="live-voice-state" class="info-box">Canlı Ses: Hazır</div>
-<div id="live-voice-transcript" class="traits-box">Henüz sesli girdi alınmadı.</div>
-<select id="voice-select"></select>
-<label>Konuşma Hızı: <input id="voice-rate-input" type="number" step="0.05" min="0.6" max="1.8" value="1.02"></label>
-<label>Ses Tonu: <input id="voice-pitch-input" type="number" step="0.05" min="0.5" max="1.8" value="1.0"></label>
-</div>
-
-<div class="panel-section">
-<h3>Ekran Görüntü Durumu</h3>
-<div id="screen-vision-status" class="info-box">Ekran Paylaşımı: Kapalı</div>
-<div id="screen-vision-report" class="traits-box">Ekran paylaşımı açıldığında kare analizi burada görünür.</div>
-</div>
-
-<div class="panel-section">
-<h3>Bağlayıcı Anahtarları</h3>
-<div id="connectors-list" class="connector-list">
-<label><input class="conn-toggle" data-conn="clock" type="checkbox"> Saat</label>
-<label><input class="conn-toggle" data-conn="calendar" type="checkbox"> Takvim</label>
-<label><input class="conn-toggle" data-conn="sheets" type="checkbox"> E-Tablo</label>
-<label><input class="conn-toggle" data-conn="notes" type="checkbox"> Notlar</label>
-</div>
-</div>
-
-<div class="panel-section">
-<h3>Hafıza ve Profil</h3>
-<div id="memory-stats-box" class="info-box">Kayıt: 0 | Not: 0</div>
-<div id="memory-traits-list" class="traits-box">Henüz kayıtlı profil notu yok.</div>
-<input id="manual-trait-input" type="text" placeholder="Örn: Hedef Fen Lisesi / LGS">
-<button id="save-trait-btn" class="btn-secondary" type="button">Profil Notu Kaydet</button>
-<button id="export-memory-btn" class="btn-ghost" type="button">Hafızayı İndir</button>
-</div>
-
-<div id="core-control-panel" class="panel-section hidden">
-<h3>VIP Sahip Kontrolü</h3>
-<label><input id="turbo-mode-toggle" type="checkbox" checked> Derin Akıl Yürütme Modu</label>
-<label><input id="analog-engine-toggle" type="checkbox" checked> Benzer Soru Çözüm Motoru</label>
-<label><input id="multi-site-toggle" type="checkbox" checked> Çoklu Kaynak Araştırma</label>
-<button id="run-diagnostic-btn" class="btn-secondary" type="button">VIP Tanısı Çalıştır</button>
-<div class="owner-add-row">
-<input id="new-owner-email" type="email" placeholder="VIP e-posta ekle veya çıkar">
-<button id="add-owner-btn" class="btn-primary" type="button">VIP Ekle</button>
-</div>
-<ul id="authorized-emails-list" class="mini-list"></ul>
+<div class="kurt-sidebar-footer">
+<button id="btn-open-admin" class="kurt-sidebar-btn kurt-admin-trigger hidden" type="button">Yönetim ve Kayıt Paneli</button>
+<button id="btn-open-auth" class="kurt-sidebar-btn" type="button">Oturum aç</button>
+<div id="user-session-badge" class="kurt-user-badge hidden"></div>
 </div>
 </aside>
 
-<main class="workspace">
-<header class="topbar">
-<div id="status-strip">
-<span id="status-banner">KURT AI Hazır • Kurucu: Enes KURT</span>
-<span id="active-user-badge">Oturum: Misafir</span>
-<span id="active-lang-badge">Dil: TR</span>
-<span id="live-clock-badge">--:--:--</span>
-<span id="connector-status-badge">Bağlayıcı: Yok</span>
+<main id="kurt-main" class="kurt-main">
+<header class="kurt-topbar">
+<div class="kurt-topbar-left">
+<button id="btn-expand-sidebar" class="kurt-icon-btn kurt-mobile-trigger" type="button" title="Menü">☰</button>
+<span class="kurt-brand-name">KURT</span>
 </div>
-<div class="topbar-actions">
-<label class="btn-secondary file-label">
-Foto / Video Yükle (Sınırsız)
-<input id="unlimited-media-input" type="file" accept="image/*,video/*,audio/*,text/*,.csv,.json,.md,.py,.js,.html,.css" multiple hidden>
-</label>
-<span id="media-count-badge" class="media-chip">0 dosya</span>
-<button id="voice-stop-btn" class="btn-ghost" type="button">Sesi Durdur</button>
-<button id="clear-chat-btn" class="btn-ghost" type="button">Temizle</button>
+<div class="kurt-topbar-right">
+<button id="btn-temp-chat" class="kurt-icon-btn" type="button" title="Geçici sohbet">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+<line x1="9" y1="9" x2="15" y2="15"></line>
+<line x1="15" y1="9" x2="9" y2="15"></line>
+</svg>
+</button>
 </div>
 </header>
 
-<video id="screen-preview" class="screen-preview hidden" autoplay muted playsinline></video>
-<section id="media-tray" class="media-tray hidden"></section>
-<div id="media-inspector" class="media-inspector hidden"></div>
+<div id="temp-chat-banner" class="kurt-temp-banner hidden">
+Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
+</div>
 
-<section id="media-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>KURT AI Görsel, 3D ve Video Oluşturucu</h3>
-<input id="media-prompt-input" type="text" placeholder="3D sahne, görsel veya video açıklaması">
-<div class="options-inputs">
-<select id="media-style-select">
-<option value="wolf-crest">KURT AI 3D Amblem &amp; Sahne</option>
-<option value="blueprint">Mühendislik Şeması</option>
-<option value="aurora">Göz Yormayan Dalga &amp; Işık Akışı</option>
-<option value="diagram">Analiz &amp; Mantık Diyagramı</option>
-</select>
-<select id="media-duration-select">
-<option value="3">Video Süresi: 3 sn</option>
-<option value="6">Video Süresi: 6 sn</option>
-<option value="10">Video Süresi: 10 sn</option>
-</select>
+<div id="live-screen-strip" class="kurt-screen-strip hidden">
+<video id="screen-stream-video" class="kurt-screen-video" autoplay muted playsinline></video>
+<div class="kurt-screen-actions">
+<button id="btn-capture-screen-frame" class="kurt-btn-secondary" type="button">Ekran Karesini Analiz Et</button>
+<button id="btn-stop-screen-share" class="kurt-btn-ghost" type="button">Ekran Paylaşımını Kapat</button>
 </div>
-<div class="test-btn-row">
-<button id="generate-image-btn" class="btn-primary" type="button">Görsel / 3D Üret</button>
-<button id="generate-video-btn" class="btn-secondary" type="button">Video Üret</button>
-<button id="close-media-studio-btn" class="btn-ghost" type="button">Kapat</button>
 </div>
-<canvas id="kurt-gen-canvas" width="680" height="280" class="gen-canvas hidden"></canvas>
-<video id="kurt-gen-video" controls class="gen-canvas hidden"></video>
+
+<section id="welcome-view" class="kurt-welcome">
+<h1 id="welcome-heading">Size nasıl yardımcı olabilirim?</h1>
+<div class="kurt-quick-grid">
+<button class="kurt-quick-card" data-prompt="5 + kök 5 kaç eder?" type="button">5 + kök 5 kaç eder?</button>
+<button class="kurt-quick-card" data-prompt="Bana zorluk seviyeli bir matematik sorusu yaz ve adım adım çöz" type="button">Soru yaz ve çöz</button>
+<button class="kurt-quick-card" data-prompt="JavaScript ve Python ile güvenli veri işleme fonksiyonu yaz" type="button">Yazılım kodu üret</button>
+<button class="kurt-quick-card" data-prompt="3D dönen küp ve piramit sahnesi oluştur" type="button">3D sahne oluştur</button>
+<button class="kurt-quick-card" data-prompt="85 soru 12 yanlış net ve tahmini puan hesapla" type="button">Net ve puan hesapla</button>
+<button class="kurt-quick-card" data-prompt="3 boyutlu 120x80x60 mm gövdenin hacim ve yüzey alanını hesapla" type="button">3D hacim hesapla</button>
 </div>
 </section>
 
-<section id="test-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>Soru, Test ve Net Analiz Stüdyosu</h3>
-<div class="options-inputs">
-<input id="test-subject-input" type="text" placeholder="Ders / Bölüm">
-<input id="test-title-input" type="text" placeholder="Test başlığı">
-<input id="test-correct-input" type="number" min="0" placeholder="Doğru sayısı">
-<input id="test-wrong-input" type="number" min="0" placeholder="Yanlış sayısı">
-<input id="test-blank-input" type="number" min="0" placeholder="Boş sayısı">
-<button id="calc-net-btn" class="btn-primary" type="button">Net Hesapla ve Kaydet</button>
-</div>
-<div id="test-output-box" class="info-box">Henüz net kaydı girilmedi.</div>
-<textarea id="question-text-input" placeholder="Soru metni"></textarea>
-<div class="options-inputs">
-<input id="opt-a" type="text" placeholder="A şıkkı">
-<input id="opt-b" type="text" placeholder="B şıkkı">
-<input id="opt-c" type="text" placeholder="C şıkkı">
-<input id="opt-d" type="text" placeholder="D şıkkı">
-</div>
-<select id="correct-opt-select">
-<option value="A">Doğru: A</option>
-<option value="B">Doğru: B</option>
-<option value="C">Doğru: C</option>
-<option value="D">Doğru: D</option>
-</select>
-<textarea id="logic-explain-input" placeholder="Sade çözüm mantığı"></textarea>
-<div class="test-btn-row">
-<button id="add-question-btn" class="btn-secondary" type="button">Soru Ekle</button>
-<button id="save-test-btn" class="btn-primary" type="button">Testi Kaydet</button>
-<button id="open-test-btn" class="btn-secondary" type="button">Aç</button>
-</div>
-</div>
-<div id="test-runner" class="test-runner hidden"></div>
-<div id="test-result" class="test-result hidden"></div>
-</section>
+<section id="chat-stream" class="kurt-chat-stream hidden" aria-live="polite"></section>
 
-<section id="connectors-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>KURT AI Bağlayıcılar ve Planlama Merkezi</h3>
-<div class="options-inputs">
-<input id="cal-date-input" type="date">
-<input id="cal-event-input" type="text" placeholder="Takvim etkinliği veya hedef">
-</div>
-<div class="test-btn-row">
-<button id="add-cal-event-btn" class="btn-primary" type="button">Takvime Ekle</button>
-<button id="close-connectors-studio-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<ul id="cal-events-list" class="mini-list"></ul>
-<input id="quick-note-input" type="text" placeholder="Hızlı hatırlatma etiketi...">
-<button id="save-note-btn" class="btn-secondary" type="button">Hızlı Notu Ekle</button>
-<textarea id="quick-notes-area" rows="3" placeholder="Uzun çalışma notlarınız..."></textarea>
-</div>
-</section>
-
-<section id="sheet-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>KURT AI E-Tablo ve CSV Editörü</h3>
-<input id="sheet-title-input" type="text" placeholder="Tablo adı">
-<div class="test-btn-row">
-<button id="add-sheet-row-btn" class="btn-secondary" type="button">Satır Ekle</button>
-<button id="add-sheet-col-btn" class="btn-secondary" type="button">Sütun Ekle</button>
-<button id="export-csv-btn" class="btn-primary" type="button">CSV İndir</button>
-<button id="close-sheet-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<div class="table-scroll">
-<table id="kurt-sheet-table">
-<thead>
-<tr>
-<th contenteditable="true">Alan</th>
-<th contenteditable="true">Açıklama</th>
-<th contenteditable="true">Durum</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td contenteditable="true">KURT AI</td>
-<td contenteditable="true">Enes KURT Çekirdek</td>
-<td contenteditable="true">Aktif</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</section>
-
-<section id="olympiad-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>Olimpiyat ve LGS Soru Strateji Laboratuvarı</h3>
-<div class="options-inputs">
-<select id="oly-exam-select">
-<option value="LGS">LGS Matematik</option>
-<option value="TUBITAK">TÜBİTAK Ortaokul</option>
-<option value="UAMO">UAMO</option>
-<option value="ADAMAT">ADAMAT</option>
-<option value="KANGURU">Kanguru Matematik</option>
-<option value="TML">Türkiye Matematik Ligi</option>
-</select>
-<select id="oly-topic-select">
-<option value="sayilar">Sayı Teorisi &amp; Basamak</option>
-<option value="cebirsel">Denklem &amp; Özdeşlik</option>
-<option value="geometri">Geometri &amp; Simetri</option>
-<option value="kombinatorik">Sayma, Olasılık &amp; Mantık</option>
-</select>
-<input id="oly-correct-input" type="number" min="0" placeholder="Doğru">
-<input id="oly-wrong-input" type="number" min="0" placeholder="Yanlış">
-<input id="oly-blank-input" type="number" min="0" placeholder="Boş">
-<input id="oly-time-input" type="number" min="1" placeholder="Süre (dk)">
-</div>
-<div class="test-btn-row">
-<button id="oly-analyze-btn" class="btn-primary" type="button">Performans ve Strateji Üret</button>
-<button id="oly-hint-btn" class="btn-secondary" type="button">Konu İpucu ve Benzer Soru</button>
-<button id="close-olympiad-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<div id="oly-output-box" class="info-box">Sınav ve konu seçip analiz başlatın.</div>
-</div>
-</section>
-
-<section id="circuits-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>Devre, Direnç, Gerilim Bölücü ve PWM Hesaplayıcı</h3>
-<div class="options-inputs">
-<input id="circ-vin-input" type="number" step="any" placeholder="Kaynak Gerilimi Vin (V)">
-<input id="circ-r1-input" type="number" step="any" placeholder="Direnç R1 (Ohm)">
-<input id="circ-r2-input" type="number" step="any" placeholder="Direnç R2 (Ohm)">
-<input id="circ-duty-input" type="number" min="0" max="100" placeholder="PWM Duty Cycle (%)">
-<select id="circ-mcu-select">
-<option value="ESP32">ESP32 (3.3V Lojik)</option>
-<option value="Arduino Uno">Arduino Uno (5V Lojik)</option>
-<option value="Arduino Nano">Arduino Nano (5V Lojik)</option>
-<option value="Deneyap Kart">Deneyap Kart (3.3V Lojik)</option>
-</select>
-<input id="circ-sensor-input" type="text" placeholder="Sensör / Sürücü">
-</div>
-<div class="test-btn-row">
-<button id="circ-calc-btn" class="btn-primary" type="button">Devre Değerlerini Hesapla</button>
-<button id="circ-check-btn" class="btn-secondary" type="button">Lojik Uyum ve Pin Kontrolü</button>
-<button id="close-circuits-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<div id="circ-output-box" class="info-box">Gerilim bölücü, seri eşdeğer direnç ve PWM hesaplamaya hazır.</div>
-</div>
-</section>
-
-<section id="planner-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>Çalışma Planlayıcı ve Odak Sayacı</h3>
-<div class="options-inputs">
-<input id="plan-task-input" type="text" placeholder="Görev veya hedef adı">
-<select id="plan-priority-select">
-<option value="Yüksek">Öncelik: Yüksek</option>
-<option value="Orta">Öncelik: Orta</option>
-<option value="Düşük">Öncelik: Düşük</option>
-</select>
-<input id="plan-minutes-input" type="number" min="1" max="180" value="25" placeholder="Odak süresi (dk)">
-<button id="plan-add-btn" class="btn-primary" type="button">Görev Ekle</button>
-</div>
-<div class="test-btn-row">
-<button id="plan-timer-start-btn" class="btn-secondary" type="button">Sayacı Başlat</button>
-<button id="plan-timer-reset-btn" class="btn-ghost" type="button">Sıfırla</button>
-<button id="close-planner-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<div id="plan-timer-display" class="info-box">Odak Sayacı: 25:00</div>
-<ul id="plan-tasks-list" class="mini-list"></ul>
-</div>
-</section>
-
-<section id="translator-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>Çok Dilli İfade ve Terim Rehberi</h3>
-<textarea id="tr-source-input" rows="2" placeholder="Açıklanacak veya çevrilecek metin..."></textarea>
-<div class="options-inputs">
-<select id="tr-target-select">
-<option value="en">Hedef: English</option>
-<option value="de">Hedef: Deutsch</option>
-<option value="fr">Hedef: Français</option>
-<option value="es">Hedef: Español</option>
-<option value="ar">Hedef: العربية</option>
-<option value="ru">Hedef: Русский</option>
-<option value="ja">Hedef: 日本語</option>
-<option value="zh">Hedef: 中文</option>
-<option value="ko">Hedef: 한국어</option>
-<option value="az">Hedef: Azərbaycan</option>
-</select>
-<button id="tr-run-btn" class="btn-primary" type="button">Dil Komutu ve Rehber Üret</button>
-</div>
-<div class="test-btn-row">
-<button id="tr-apply-lang-btn" class="btn-secondary" type="button">Arayüz Dilini Bu Dile Al</button>
-<button id="close-translator-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<div id="tr-output-box" class="info-box">Metin girip dil rehberi oluşturabilirsiniz.</div>
-</div>
-</section>
-
-<section id="exporter-studio" class="test-studio hidden">
-<div class="test-creator">
-<h3>Çalışma Alanı Rapor ve Yedek Merkezi</h3>
-<div class="test-btn-row">
-<button id="exp-build-btn" class="btn-primary" type="button">Özet Rapor Oluştur</button>
-<button id="exp-download-md-btn" class="btn-secondary" type="button">Markdown İndir</button>
-<button id="exp-download-json-btn" class="btn-secondary" type="button">JSON Yedek İndir</button>
-<button id="close-exporter-btn" class="btn-ghost" type="button">Kapat</button>
-</div>
-<textarea id="exp-preview-area" rows="5" placeholder="Oluşturulan özet rapor burada görüntülenir..."></textarea>
-</div>
-</section>
-
-<section id="chat-feed" class="chat-feed" aria-live="polite"></section>
-
-<div class="quick-prompts-bar">
-<button class="quick-chip btn-ghost" data-prompt="komutlar" type="button">Komutları Göster</button>
-<button class="quick-chip btn-ghost" data-prompt="3d küp sahnesi çiz" type="button">3D Sahne</button>
-<button class="quick-chip btn-ghost" data-prompt="olimpiyat aç" type="button">Olimpiyat</button>
-<button class="quick-chip btn-ghost" data-prompt="zar at" type="button">Zar At</button>
-</div>
-
-<form id="prompt-form" class="composer">
-<textarea id="prompt-input" rows="2" placeholder="Soru sor, kod/soru/3D/video iste, ekran paylaş, sesli konuş veya komut yaz..."></textarea>
-<button id="send-prompt-btn" class="btn-primary" type="submit">Gönder</button>
+<div class="kurt-composer-shell">
+<form id="composer-form" class="kurt-composer-box">
+<label class="kurt-icon-btn kurt-attach-label" title="Dosya ekle">
+<input id="composer-file-input" type="file" multiple hidden accept="image/*,video/*,audio/*,text/*,.json,.csv,.js,.py,.html,.css,.md,.txt">
++
+</label>
+<textarea id="composer-textarea" rows="1" placeholder="KURT'a bir şey yazın..."></textarea>
+<button id="composer-submit-btn" class="kurt-send-btn" type="submit" title="Gönder">↑</button>
 </form>
+<div id="model-disclaimer" class="kurt-disclaimer">KURT yapay zekâ hata yapabilir. Önemli bilgileri kontrol edin.</div>
+</div>
 </main>
 </div>
 
-<script src="brand.js"></script>
-<script src="auth.js"></script>
-<script src="memory.js"></script>
+<div id="modal-auth" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card">
+<div class="kurt-modal-header">
+<h2 id="auth-title-text">Oturum aç</h2>
+<button id="btn-close-auth" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div id="auth-alert" class="kurt-alert-error hidden"></div>
+<input id="auth-email-field" type="email" autocomplete="email" placeholder="E-posta adresi">
+<input id="auth-password-field" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)">
+<button id="btn-submit-auth" class="kurt-btn-primary kurt-w-full" type="button">Oturum aç</button>
+<div class="kurt-divider"><span>veya</span></div>
+<div class="kurt-social-grid">
+<button class="kurt-btn-social" data-auth-provider="Google" type="button">Google</button>
+<button class="kurt-btn-social" data-auth-provider="Instagram" type="button">Instagram</button>
+<button class="kurt-btn-social" data-auth-provider="Facebook" type="button">Facebook</button>
+<button class="kurt-btn-social" data-auth-provider="TikTok" type="button">TikTok</button>
+</div>
+</div>
+</div>
+
+<div id="modal-media" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Görsel, 3D ve Video Stüdyosu</h2>
+<button id="btn-close-media" class="kurt-icon-btn" type="button">×</button>
+</div>
+<input id="media-scene-prompt" type="text" placeholder="3D sahne, görsel veya video açıklaması">
+<div class="kurt-row-wrap">
+<select id="media-scene-mode">
+<option value="cube-pyramid">3D Küp + Piramit</option>
+<option value="dual-cube">3D İç İçe Küpler</option>
+<option value="grid-wave">3D Izgara &amp; Dalga</option>
+</select>
+<select id="media-video-seconds">
+<option value="3">3 saniye</option>
+<option value="5">5 saniye</option>
+<option value="8">8 saniye</option>
+</select>
+<button id="btn-render-3d-img" class="kurt-btn-primary" type="button">3D Görsel Oluştur</button>
+<button id="btn-render-video" class="kurt-btn-secondary" type="button">Video Oluştur</button>
+</div>
+<canvas id="media-stage-canvas" width="680" height="320" class="kurt-media-stage hidden"></canvas>
+<video id="media-stage-video" controls class="kurt-media-stage hidden"></video>
+<div id="media-file-list" class="kurt-info-panel">Henüz dosya yüklenmedi.</div>
+</div>
+</div>
+
+<div id="modal-voice" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Sesli Konuşma &amp; Kesinti Kontrolü</h2>
+<button id="btn-close-voice" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div id="voice-live-status" class="kurt-info-panel">Ses durumu: Hazır</div>
+<div id="voice-heard-text" class="kurt-info-panel">Algılanan konuşma: Yok</div>
+<div class="kurt-row-wrap">
+<button id="btn-toggle-listen" class="kurt-btn-primary" type="button">Sesli Dinlemeyi Başlat/Durdur</button>
+<button id="btn-toggle-speak" class="kurt-btn-secondary" type="button">Sesli Yanıt: Açık</button>
+<button id="btn-stop-speak-now" class="kurt-btn-ghost" type="button">Anlatımı Hemen Durdur</button>
+</div>
+<select id="voice-profile-select"></select>
+<div class="kurt-row-wrap">
+<label class="kurt-inline-label">Hız <input id="voice-rate-ctrl" type="number" step="0.05" min="0.5" max="2.0" value="1.05"></label>
+<label class="kurt-inline-label">Ton <input id="voice-pitch-ctrl" type="number" step="0.05" min="0.5" max="2.0" value="1.0"></label>
+</div>
+</div>
+</div>
+
+<div id="modal-screen" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Ekran Paylaşımı &amp; Kare Analizi</h2>
+<button id="btn-close-screen" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-row-wrap">
+<button id="btn-start-screen-modal" class="kurt-btn-primary" type="button">Ekran Paylaşımını Aç/Kapat</button>
+<button id="btn-analyze-screen-modal" class="kurt-btn-secondary" type="button">Anlık Kareyi Analiz Et</button>
+</div>
+<div id="screen-analysis-output" class="kurt-info-panel">Ekran paylaşımı başlatıldığında analiz burada görünür.</div>
+</div>
+</div>
+
+<div id="modal-math" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Matematik, Cebir &amp; Puan/Net Motoru</h2>
+<button id="btn-close-math" class="kurt-icon-btn" type="button">×</button>
+</div>
+<input id="math-expr-input" type="text" placeholder="Örn: 5 + kök 5, (12*8)/2, 2^10">
+<div class="kurt-row-wrap">
+<input id="math-correct-input" type="number" step="any" placeholder="Doğru">
+<input id="math-wrong-input" type="number" step="any" placeholder="Yanlış">
+<input id="math-base-input" type="number" step="any" placeholder="Taban puan (örn. 200)">
+<input id="math-coef-input" type="number" step="any" placeholder="Katsayı (örn. 3.5)">
+</div>
+<div class="kurt-row-wrap">
+<button id="btn-run-math-calc" class="kurt-btn-primary" type="button">İfade Hesapla</button>
+<button id="btn-run-net-calc" class="kurt-btn-secondary" type="button">Net ve Puan Hesapla</button>
+</div>
+<div id="math-result-box" class="kurt-info-panel">Sonuç burada görünür.</div>
+</div>
+</div>
+
+<div id="modal-code" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Yazılım &amp; Kod Laboratuvarı</h2>
+<button id="btn-close-code" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-row-wrap">
+<select id="code-lang-select">
+<option value="javascript">JavaScript</option>
+<option value="python">Python</option>
+<option value="html">HTML / CSS</option>
+</select>
+<input id="code-goal-input" type="text" placeholder="İstenen fonksiyon veya yazılım görevi">
+<button id="btn-generate-code-modal" class="kurt-btn-primary" type="button">Kod Üret</button>
+<button id="btn-audit-code-modal" class="kurt-btn-secondary" type="button">Kod Denetle</button>
+</div>
+<textarea id="code-editor-area" rows="8" placeholder="Üretilen veya incelenecek kod burada yer alır..."></textarea>
+<div id="code-audit-box" class="kurt-info-panel">Parantez ve yapı analizi burada görünür.</div>
+</div>
+</div>
+
+<div id="modal-question" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Soru &amp; Deneme Üretici</h2>
+<button id="btn-close-question" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-row-wrap">
+<select id="question-field-select">
+<option value="algebra">Cebir &amp; Denklem</option>
+<option value="geometry">Geometri &amp; Alan</option>
+<option value="logic">Mantık &amp; Sayı</option>
+</select>
+<select id="question-level-select">
+<option value="standard">Orta Seviye</option>
+<option value="advanced">İleri Seviye</option>
+</select>
+<button id="btn-create-question-modal" class="kurt-btn-primary" type="button">Soru Oluştur</button>
+</div>
+<div id="question-output-box" class="kurt-info-panel">Soru ve adım adım çözümü burada görünür.</div>
+</div>
+</div>
+
+<div id="modal-cad" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>3D Geometri &amp; Hacim Motoru</h2>
+<button id="btn-close-cad" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-row-wrap">
+<input id="cad-x-input" type="number" step="any" placeholder="X / Uzunluk (mm)">
+<input id="cad-y-input" type="number" step="any" placeholder="Y / Genişlik (mm)">
+<input id="cad-z-input" type="number" step="any" placeholder="Z / Yükseklik (mm)">
+<button id="btn-calc-cad-modal" class="kurt-btn-primary" type="button">Hacim &amp; Alan Hesapla</button>
+</div>
+<div id="cad-output-box" class="kurt-info-panel">3D ölçüler burada hesaplanır.</div>
+</div>
+</div>
+
+<div id="modal-workspace" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Planlayıcı, Not &amp; CSV Tablo</h2>
+<button id="btn-close-workspace" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-row-wrap">
+<input id="ws-task-input" type="text" placeholder="Yeni görev veya not">
+<button id="btn-add-ws-task" class="kurt-btn-primary" type="button">Ekle</button>
+<button id="btn-export-ws-csv" class="kurt-btn-secondary" type="button">CSV İndir</button>
+</div>
+<div id="ws-task-list" class="kurt-info-panel">Henüz görev eklenmedi.</div>
+</div>
+</div>
+
+<div id="modal-research" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Araştırma &amp; Kavram Analizi</h2>
+<button id="btn-close-research" class="kurt-icon-btn" type="button">×</button>
+</div>
+<input id="research-topic-input" type="text" placeholder="Araştırılacak konu veya kavram">
+<button id="btn-run-research-modal" class="kurt-btn-primary" type="button">Analiz Planı ve Özet Çıkar</button>
+<div id="research-output-box" class="kurt-info-panel">Araştırma özeti burada görünür.</div>
+</div>
+</div>
+
+<div id="modal-memory" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Hafıza &amp; Oturum Kasası</h2>
+<button id="btn-close-memory" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-row-wrap">
+<button id="btn-export-memory-json" class="kurt-btn-primary" type="button">JSON Dışa Aktar</button>
+<button id="btn-clear-memory-vault" class="kurt-btn-ghost" type="button">Belleği Temizle</button>
+</div>
+<div id="memory-summary-box" class="kurt-info-panel">Bellek durumu burada görünür.</div>
+</div>
+</div>
+
+<div id="modal-admin" class="kurt-modal-backdrop hidden">
+<div class="kurt-modal-card kurt-modal-lg">
+<div class="kurt-modal-header">
+<h2>Yönetim ve Kayıt Paneli</h2>
+<button id="btn-close-admin" class="kurt-icon-btn" type="button">×</button>
+</div>
+<div class="kurt-admin-section">
+<h3>VIP E-Posta Listesi</h3>
+<div class="kurt-row-wrap">
+<input id="admin-vip-email-input" type="email" placeholder="ornek@gmail.com">
+<button id="btn-admin-vip-add" class="kurt-btn-primary" type="button">VIP Ekle</button>
+<button id="btn-admin-vip-remove" class="kurt-btn-secondary" type="button">VIP Çıkar</button>
+</div>
+<div id="admin-vip-list" class="kurt-info-panel"></div>
+</div>
+<div class="kurt-admin-section">
+<h3>Kullananlar ve Yazışma Kayıtları</h3>
+<div id="admin-logs-list" class="kurt-info-panel kurt-scroll-box"></div>
+</div>
+</div>
+</div>
+
 <script src="brain.js"></script>
-<script src="research.js"></script>
+<script src="auth.js"></script>
 <script src="media.js"></script>
-<script src="voice.js"></script>
-<script src="connectors.js"></script>
-<script src="tests.js"></script>
-<script src="vip.js"></script>
-<script src="lgs_puan_hesaplama.js"></script>
-<script src="olympiad.js"></script>
-<script src="circuits.js"></script>
-<script src="planner.js"></script>
-<script src="translator.js"></script>
-<script src="exporter.js"></script>
-<script src="commander.js"></script>
-<script src="live_voice.js"></script>
-<script src="screen_vision.js"></script>
-<script src="math_olympiad_pro.js"></script>
-<script src="fusion_cad_helper.js"></script>
-<script src="mcu_pinout_studio.js"></script>
-<script src="lgs_net_tracker.js"></script>
-<script src="speedcube_timer.js"></script>
-<script src="web_lab_runner.js"></script>
-<script src="route_telemetry.js"></script>
-<script src="flashcard_deck.js"></script>
+<script src="voice_engine.js"></script>
+<script src="screen_studio.js"></script>
+<script src="math_lab.js"></script>
+<script src="code_engine.js"></script>
+<script src="question_studio.js"></script>
+<script src="cad_geometry.js"></script>
+<script src="workspace_tools.js"></script>
+<script src="research_hub.js"></script>
+<script src="memory_vault.js"></script>
 <script src="app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-const chips = document.querySelectorAll(".quick-chip");
-const inputEl = document.getElementById("prompt-input");
-const formEl = document.getElementById("prompt-form");
-chips.forEach(function(chip) {
-chip.addEventListener("click", function() {
-const promptText = chip.getAttribute("data-prompt") || "";
-if (inputEl && promptText) {
-inputEl.value = promptText;
-if (formEl && typeof formEl.requestSubmit === "function") {
-formEl.requestSubmit();
-} else if (typeof window.KurtOnVoicePhrase === "function") {
-window.KurtOnVoicePhrase(promptText);
-}
-}
-});
-});
-const drawerPairs = [
-["toggle-olympiad-btn", "olympiad-studio", "close-olympiad-btn"],
-["toggle-circuits-btn", "circuits-studio", "close-circuits-btn"],
-["toggle-planner-btn", "planner-studio", "close-planner-btn"],
-["toggle-translator-btn", "translator-studio", "close-translator-btn"],
-["toggle-exporter-btn", "exporter-studio", "close-exporter-btn"]
+(function() {
+const pairs = [
+["btn-open-media-studio", "modal-media", "btn-close-media"],
+["btn-open-voice-studio", "modal-voice", "btn-close-voice"],
+["btn-open-screen-studio", "modal-screen", "btn-close-screen"],
+["btn-open-math-studio", "modal-math", "btn-close-math"],
+["btn-open-code-studio", "modal-code", "btn-close-code"],
+["btn-open-question-studio", "modal-question", "btn-close-question"],
+["btn-open-cad-studio", "modal-cad", "btn-close-cad"],
+["btn-open-workspace-studio", "modal-workspace", "btn-close-workspace"],
+["btn-open-research-studio", "modal-research", "btn-close-research"],
+["btn-open-memory-studio", "modal-memory", "btn-close-memory"]
 ];
-drawerPairs.forEach(function(pair) {
-const openBtn = document.getElementById(pair[0]);
-const panel = document.getElementById(pair[1]);
-const closeBtn = document.getElementById(pair[2]);
-if (openBtn && panel) {
-openBtn.addEventListener("click", function() {
-panel.classList.toggle("hidden");
+pairs.forEach(function(item) {
+const openEl = document.getElementById(item[0]);
+const modalEl = document.getElementById(item[1]);
+const closeEl = document.getElementById(item[2]);
+if (openEl && modalEl) {
+openEl.addEventListener("click", function() {
+modalEl.classList.remove("hidden");
 });
 }
-if (closeBtn && panel) {
-closeBtn.addEventListener("click", function() {
-panel.classList.add("hidden");
+if (closeEl && modalEl) {
+closeEl.addEventListener("click", function() {
+modalEl.classList.add("hidden");
 });
 }
 });
-});
+})();
 </script>
 </body>
 </html>
