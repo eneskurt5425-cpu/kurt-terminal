@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="thLCy510EbuebEYxhmOFPiBQjls6isV6QdZhGazG1cU" />
+<meta name="application-name" content="KURT">
+<meta name="description" content="KURT yapay zeka ve moduler calisma ortami">
+<meta name="theme-color" content="#0f62fe">
 <title>KURT</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="kurt-root" class="kurt-app">
-<aside id="kurt-sidebar" class="kurt-sidebar">
+<div id="kurt-root" class="kurt-app" data-app-version="6.0" data-default-lang="tr">
+<aside id="kurt-sidebar" class="kurt-sidebar" aria-label="Yan menu">
 <div class="kurt-sidebar-header">
 <button id="btn-new-chat" class="kurt-new-chat-btn" type="button">+ Yeni sohbet</button>
 <button id="btn-collapse-sidebar" class="kurt-icon-btn" type="button" title="Menüyü kapat">☰</button>
@@ -17,18 +20,29 @@
 <div class="kurt-sidebar-body">
 <div id="lbl-chats-section" class="kurt-section-title">Sohbetler</div>
 <div id="chat-history-container" class="kurt-history-list"></div>
-<div id="lbl-tools-section" class="kurt-section-title">Araçlar</div>
+<div id="lbl-tools-section" class="kurt-section-title">Modüller ve Araçlar</div>
 <div class="kurt-tool-stack">
 <button id="btn-open-media-studio" class="kurt-sidebar-btn" type="button">Görsel, 3D &amp; Video Stüdyosu</button>
 <button id="btn-open-voice-studio" class="kurt-sidebar-btn" type="button">Sesli Konuşma &amp; Kesinti</button>
 <button id="btn-open-screen-studio" class="kurt-sidebar-btn" type="button">Ekran Paylaşımı &amp; Kare Analizi</button>
-<button id="btn-open-math-studio" class="kurt-sidebar-btn" type="button">Matematik &amp; Puan/Net Motoru</button>
+<button id="btn-open-math-studio" class="kurt-sidebar-btn" type="button">Matematik, Cebir &amp; Puan/Net</button>
 <button id="btn-open-code-studio" class="kurt-sidebar-btn" type="button">Yazılım &amp; Kod Laboratuvarı</button>
 <button id="btn-open-question-studio" class="kurt-sidebar-btn" type="button">Soru &amp; Deneme Üretici</button>
 <button id="btn-open-cad-studio" class="kurt-sidebar-btn" type="button">3D Geometri &amp; Model Motoru</button>
 <button id="btn-open-workspace-studio" class="kurt-sidebar-btn" type="button">Planlayıcı, Not &amp; CSV Tablo</button>
 <button id="btn-open-research-studio" class="kurt-sidebar-btn" type="button">Araştırma &amp; Kavram Analizi</button>
 <button id="btn-open-memory-studio" class="kurt-sidebar-btn" type="button">Hafıza &amp; Oturum Kasası</button>
+</div>
+<div id="lbl-quick-actions" class="kurt-section-title">Hızlı Komutlar</div>
+<div class="kurt-tool-stack">
+<button id="btn-quick-sqrt" class="kurt-sidebar-btn" type="button">5 + kök 5 hesapla</button>
+<button id="btn-quick-question" class="kurt-sidebar-btn" type="button">Yeni soru üret</button>
+<button id="btn-quick-code" class="kurt-sidebar-btn" type="button">Yeni kod üret</button>
+<button id="btn-quick-3d" class="kurt-sidebar-btn" type="button">3D sahne çiz</button>
+<button id="btn-quick-net" class="kurt-sidebar-btn" type="button">Net ve puan hesapla</button>
+<button id="btn-quick-cad" class="kurt-sidebar-btn" type="button">3D hacim hesapla</button>
+<button id="btn-quick-research" class="kurt-sidebar-btn" type="button">Araştırma planı çıkar</button>
+<button id="btn-quick-plan" class="kurt-sidebar-btn" type="button">Görev planı oluştur</button>
 </div>
 </div>
 <div class="kurt-sidebar-footer">
@@ -42,7 +56,7 @@
 <header class="kurt-topbar">
 <div class="kurt-topbar-left">
 <button id="btn-expand-sidebar" class="kurt-icon-btn kurt-mobile-trigger" type="button" title="Menü">☰</button>
-<span class="kurt-brand-name">KURT</span>
+<span id="brand-title-label" class="kurt-brand-name">KURT</span>
 </div>
 <div class="kurt-topbar-right">
 <button id="btn-temp-chat" class="kurt-icon-btn" type="button" title="Geçici sohbet">
@@ -55,7 +69,7 @@
 </div>
 </header>
 
-<div id="temp-chat-banner" class="kurt-temp-banner hidden">
+<div id="temp-chat-banner" class="kurt-temp-banner hidden" role="status">
 Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 
@@ -76,6 +90,9 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 <button class="kurt-quick-card" data-prompt="3D dönen küp ve piramit sahnesi oluştur" type="button">3D sahne oluştur</button>
 <button class="kurt-quick-card" data-prompt="85 soru 12 yanlış net ve tahmini puan hesapla" type="button">Net ve puan hesapla</button>
 <button class="kurt-quick-card" data-prompt="3 boyutlu 120x80x60 mm gövdenin hacim ve yüzey alanını hesapla" type="button">3D hacim hesapla</button>
+<button class="kurt-quick-card" data-prompt="Kök 144 + kök 81 * 2 kaç eder?" type="button">Köklü işlem çöz</button>
+<button class="kurt-quick-card" data-prompt="Bir konuyu derinlemesine analiz etmek için araştırma planı çıkar" type="button">Araştırma planı çıkar</button>
+<button class="kurt-quick-card" data-prompt="Günlük çalışma ve proje görevleri için plan oluştur" type="button">Görev planı oluştur</button>
 </div>
 </section>
 
@@ -95,7 +112,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </main>
 </div>
 
-<div id="modal-auth" class="kurt-modal-backdrop hidden">
+<div id="modal-auth" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title-text">
 <div class="kurt-modal-card">
 <div class="kurt-modal-header">
 <h2 id="auth-title-text">Oturum aç</h2>
@@ -115,7 +132,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-media" class="kurt-modal-backdrop hidden">
+<div id="modal-media" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Görsel, 3D ve Video Stüdyosu</h2>
@@ -142,7 +159,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-voice" class="kurt-modal-backdrop hidden">
+<div id="modal-voice" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Sesli Konuşma &amp; Kesinti Kontrolü</h2>
@@ -163,7 +180,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-screen" class="kurt-modal-backdrop hidden">
+<div id="modal-screen" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Ekran Paylaşımı &amp; Kare Analizi</h2>
@@ -177,7 +194,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-math" class="kurt-modal-backdrop hidden">
+<div id="modal-math" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Matematik, Cebir &amp; Puan/Net Motoru</h2>
@@ -198,7 +215,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-code" class="kurt-modal-backdrop hidden">
+<div id="modal-code" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Yazılım &amp; Kod Laboratuvarı</h2>
@@ -219,7 +236,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-question" class="kurt-modal-backdrop hidden">
+<div id="modal-question" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Soru &amp; Deneme Üretici</h2>
@@ -241,7 +258,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-cad" class="kurt-modal-backdrop hidden">
+<div id="modal-cad" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>3D Geometri &amp; Hacim Motoru</h2>
@@ -257,7 +274,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-workspace" class="kurt-modal-backdrop hidden">
+<div id="modal-workspace" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Planlayıcı, Not &amp; CSV Tablo</h2>
@@ -272,7 +289,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-research" class="kurt-modal-backdrop hidden">
+<div id="modal-research" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Araştırma &amp; Kavram Analizi</h2>
@@ -284,7 +301,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-memory" class="kurt-modal-backdrop hidden">
+<div id="modal-memory" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Hafıza &amp; Oturum Kasası</h2>
@@ -298,7 +315,7 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 </div>
 </div>
 
-<div id="modal-admin" class="kurt-modal-backdrop hidden">
+<div id="modal-admin" class="kurt-modal-backdrop hidden" role="dialog" aria-modal="true">
 <div class="kurt-modal-card kurt-modal-lg">
 <div class="kurt-modal-header">
 <h2>Yönetim ve Kayıt Paneli</h2>
@@ -335,7 +352,29 @@ Geçici sohbet açıldı. Güvenlik için 2 gün saklanacaktır.
 <script src="app.js"></script>
 <script>
 (function() {
-const pairs = [
+function bindModalPair(triggerId, modalId, closeId) {
+const triggerEl = document.getElementById(triggerId);
+const modalEl = document.getElementById(modalId);
+const closeEl = document.getElementById(closeId);
+if (triggerEl && modalEl) {
+triggerEl.addEventListener("click", function() {
+modalEl.classList.remove("hidden");
+});
+}
+if (closeEl && modalEl) {
+closeEl.addEventListener("click", function() {
+modalEl.classList.add("hidden");
+});
+}
+if (modalEl) {
+modalEl.addEventListener("click", function(ev) {
+if (ev.target === modalEl) {
+modalEl.classList.add("hidden");
+}
+});
+}
+}
+const modalRegistry = [
 ["btn-open-media-studio", "modal-media", "btn-close-media"],
 ["btn-open-voice-studio", "modal-voice", "btn-close-voice"],
 ["btn-open-screen-studio", "modal-screen", "btn-close-screen"],
@@ -347,20 +386,306 @@ const pairs = [
 ["btn-open-research-studio", "modal-research", "btn-close-research"],
 ["btn-open-memory-studio", "modal-memory", "btn-close-memory"]
 ];
-pairs.forEach(function(item) {
-const openEl = document.getElementById(item[0]);
-const modalEl = document.getElementById(item[1]);
-const closeEl = document.getElementById(item[2]);
-if (openEl && modalEl) {
-openEl.addEventListener("click", function() {
+for (let idx = 0; idx < modalRegistry.length; idx += 1) {
+const item = modalRegistry[idx];
+bindModalPair(item[0], item[1], item[2]);
+}
+const quickPrompts = [
+["btn-quick-sqrt", "5 + kök 5 kaç eder?"],
+["btn-quick-question", "Bana zorluk seviyeli bir matematik sorusu yaz ve adım adım çöz"],
+["btn-quick-code", "JavaScript ve Python ile güvenli veri işleme fonksiyonu yaz"],
+["btn-quick-3d", "3D dönen küp ve piramit sahnesi oluştur"],
+["btn-quick-net", "85 soru 12 yanlış net ve tahmini puan hesapla"],
+["btn-quick-cad", "3 boyutlu 120x80x60 mm gövdenin hacim ve yüzey alanını hesapla"],
+["btn-quick-research", "Bir konuyu derinlemesine analiz etmek için araştırma planı çıkar"],
+["btn-quick-plan", "Günlük çalışma ve proje görevleri için plan oluştur"]
+];
+for (let k = 0; k < quickPrompts.length; k += 1) {
+const qBtn = document.getElementById(quickPrompts[k][0]);
+const qText = quickPrompts[k][1];
+if (qBtn) {
+qBtn.addEventListener("click", function() {
+const ta = document.getElementById("composer-textarea");
+const formEl = document.getElementById("composer-form");
+if (ta) {
+ta.value = qText;
+}
+if (formEl && typeof formEl.requestSubmit === "function") {
+formEl.requestSubmit();
+} else if (formEl) {
+formEl.dispatchEvent(new Event("submit", { cancelable: true }));
+}
+});
+}
+}
+document.addEventListener("keydown", function(ev) {
+if (ev.key === "Escape") {
+const openModals = document.querySelectorAll(".kurt-modal-backdrop:not(.hidden)");
+for (let m = 0; m < openModals.length; m += 1) {
+openModals[m].classList.add("hidden");
+}
+}
+});
+const featureCatalog = {
+brand: "KURT",
+defaultLanguage: "tr",
+autoLanguageSwitch: true,
+temporaryChatRetentionDays: 2,
+ownerAccountPolicy: "private-admin-only",
+disclaimerRequired: true
+};
+window.KURT_INDEX_CONFIG = featureCatalog;
+const moduleNodes = [
+"kurt-root",
+"kurt-sidebar",
+"kurt-main",
+"chat-history-container",
+"welcome-view",
+"chat-stream",
+"composer-form",
+"composer-textarea",
+"modal-auth",
+"modal-media",
+"modal-voice",
+"modal-screen",
+"modal-math",
+"modal-code",
+"modal-question",
+"modal-cad",
+"modal-workspace",
+"modal-research",
+"modal-memory",
+"modal-admin"
+];
+window.KURT_DOM_NODES = moduleNodes;
+function verifyKurtDomReady() {
+let missingCount = 0;
+for (let i = 0; i < moduleNodes.length; i += 1) {
+if (!document.getElementById(moduleNodes[i])) {
+missingCount += 1;
+}
+}
+return missingCount === 0;
+}
+window.verifyKurtDomReady = verifyKurtDomReady;
+const shortcutMap = {
+newChat: "btn-new-chat",
+toggleSidebar: "btn-collapse-sidebar",
+openSidebar: "btn-expand-sidebar",
+tempChat: "btn-temp-chat",
+openAuth: "btn-open-auth",
+openAdmin: "btn-open-admin",
+submitComposer: "composer-submit-btn",
+attachFile: "composer-file-input"
+};
+window.KURT_SHORTCUT_MAP = shortcutMap;
+function focusComposerInput() {
+const el = document.getElementById("composer-textarea");
+if (el && typeof el.focus === "function") {
+el.focus();
+}
+}
+window.focusKurtComposer = focusComposerInput;
+function resetAllModalsHidden() {
+const allBackdrops = document.querySelectorAll(".kurt-modal-backdrop");
+for (let i = 0; i < allBackdrops.length; i += 1) {
+allBackdrops[i].classList.add("hidden");
+}
+}
+window.resetKurtModals = resetAllModalsHidden;
+function syncViewportLayoutFlag() {
+const rootEl = document.getElementById("kurt-root");
+if (!rootEl) {
+return;
+}
+const isCompact = window.innerWidth <= 820;
+rootEl.setAttribute("data-compact-view", isCompact ? "1" : "0");
+}
+window.addEventListener("resize", syncViewportLayoutFlag);
+syncViewportLayoutFlag();
+const ariaLabelsTr = {
+sidebar: "Yan menu",
+newChat: "Yeni sohbet",
+tempChat: "Gecici sohbet",
+sendPrompt: "Gonder",
+attachFile: "Dosya ekle",
+closeDialog: "Kapat"
+};
+window.KURT_ARIA_TR = ariaLabelsTr;
+const ariaLabelsEn = {
+sidebar: "Sidebar",
+newChat: "New chat",
+tempChat: "Temporary chat",
+sendPrompt: "Send",
+attachFile: "Attach file",
+closeDialog: "Close"
+};
+window.KURT_ARIA_EN = ariaLabelsEn;
+function applyAriaLocale(langCode) {
+const dict = langCode === "en" ? ariaLabelsEn : ariaLabelsTr;
+const sideEl = document.getElementById("kurt-sidebar");
+const newBtn = document.getElementById("btn-new-chat");
+const tempBtn = document.getElementById("btn-temp-chat");
+const sendBtn = document.getElementById("composer-submit-btn");
+if (sideEl) sideEl.setAttribute("aria-label", dict.sidebar);
+if (newBtn) newBtn.setAttribute("title", dict.newChat);
+if (tempBtn) tempBtn.setAttribute("title", dict.tempChat);
+if (sendBtn) sendBtn.setAttribute("title", dict.sendPrompt);
+}
+window.applyKurtAriaLocale = applyAriaLocale;
+const supportedExtensions = [
+".png",
+".jpg",
+".jpeg",
+".webp",
+".gif",
+".mp4",
+".webm",
+".mp3",
+".wav",
+".txt",
+".md",
+".json",
+".csv",
+".js",
+".py",
+".html",
+".css"
+];
+window.KURT_SUPPORTED_EXTENSIONS = supportedExtensions;
+function isSupportedAttachment(fileName) {
+const low = String(fileName || "").toLowerCase();
+for (let i = 0; i < supportedExtensions.length; i += 1) {
+if (low.endsWith(supportedExtensions[i])) {
+return true;
+}
+}
+return false;
+}
+window.isKurtSupportedAttachment = isSupportedAttachment;
+const presetPromptList = [
+"5 + kök 5 kaç eder?",
+"Kök 169 + kök 25 kaç eder?",
+"Ardışık üç çift sayının toplamı 96 ise en büyüğü kaçtır?",
+"Python ile asal sayı kontrol fonksiyonu yaz",
+"JavaScript ile dizi sıralama fonksiyonu yaz",
+"3D dönen küp sahnesi oluştur",
+"90 soru 15 yanlış net ve tahmini puan hesapla",
+"150x100x50 mm prizmanın hacmini ve alanını hesapla",
+"Bir problemi adım adım çözmek için strateji sun",
+"Haftalık çalışma planı tablosu hazırla"
+];
+window.KURT_PRESET_PROMPTS = presetPromptList;
+function cyclePresetPrompt(indexNum) {
+const safeIndex = Math.abs(Number(indexNum) || 0) % presetPromptList.length;
+const chosen = presetPromptList[safeIndex];
+const ta = document.getElementById("composer-textarea");
+if (ta) {
+ta.value = chosen;
+ta.focus();
+}
+return chosen;
+}
+window.cycleKurtPresetPrompt = cyclePresetPrompt;
+const studioModalIds = [
+"modal-auth",
+"modal-media",
+"modal-voice",
+"modal-screen",
+"modal-math",
+"modal-code",
+"modal-question",
+"modal-cad",
+"modal-workspace",
+"modal-research",
+"modal-memory",
+"modal-admin"
+];
+window.KURT_STUDIO_MODALS = studioModalIds;
+function getOpenModalCount() {
+let count = 0;
+for (let i = 0; i < studioModalIds.length; i += 1) {
+const el = document.getElementById(studioModalIds[i]);
+if (el && !el.classList.contains("hidden")) {
+count += 1;
+}
+}
+return count;
+}
+window.getKurtOpenModalCount = getOpenModalCount;
+function openStudioByKey(keyName) {
+const mapByKey = {
+auth: "modal-auth",
+media: "modal-media",
+voice: "modal-voice",
+screen: "modal-screen",
+math: "modal-math",
+code: "modal-code",
+question: "modal-question",
+cad: "modal-cad",
+workspace: "modal-workspace",
+research: "modal-research",
+memory: "modal-memory",
+admin: "modal-admin"
+};
+const targetId = mapByKey[String(keyName || "").toLowerCase()];
+if (!targetId) {
+return false;
+}
+const modalEl = document.getElementById(targetId);
+if (!modalEl) {
+return false;
+}
 modalEl.classList.remove("hidden");
-});
+return true;
 }
-if (closeEl && modalEl) {
-closeEl.addEventListener("click", function() {
+window.openKurtStudioByKey = openStudioByKey;
+function closeStudioByKey(keyName) {
+const mapByKey = {
+auth: "modal-auth",
+media: "modal-media",
+voice: "modal-voice",
+screen: "modal-screen",
+math: "modal-math",
+code: "modal-code",
+question: "modal-question",
+cad: "modal-cad",
+workspace: "modal-workspace",
+research: "modal-research",
+memory: "modal-memory",
+admin: "modal-admin"
+};
+const targetId = mapByKey[String(keyName || "").toLowerCase()];
+if (!targetId) {
+return false;
+}
+const modalEl = document.getElementById(targetId);
+if (!modalEl) {
+return false;
+}
 modalEl.classList.add("hidden");
-});
+return true;
 }
+window.closeKurtStudioByKey = closeStudioByKey;
+const securityPolicy = {
+strictEmailValidation: true,
+minPasswordLength: 6,
+ownerOnlyAdminView: true,
+tempChatRetentionDays: 2
+};
+window.KURT_SECURITY_POLICY = securityPolicy;
+function getKurtRuntimeSummary() {
+return {
+version: featureCatalog.appVersion || "6.0",
+domReady: verifyKurtDomReady(),
+openModals: getOpenModalCount(),
+compactView: window.innerWidth <= 820
+};
+}
+window.getKurtRuntimeSummary = getKurtRuntimeSummary;
+document.addEventListener("DOMContentLoaded", function() {
+focusComposerInput();
+applyAriaLocale("tr");
 });
 })();
 </script>
