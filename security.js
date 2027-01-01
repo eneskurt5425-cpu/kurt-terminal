@@ -66,6 +66,61 @@
   };
 
   /**
+   * 1B. Hız Sınırı (Rate Limiter) ve Kaba Kuvvet Kalkanı
+   */
+  const RateLimitGuard = {
+    buckets: new Map(),
+
+    check(bucketKey, maxHits = 8, windowMs = 60000) {
+      const now = Date.now();
+      const key = String(bucketKey || 'default');
+      const existing = this.buckets.get(key) || [];
+      const active = existing.filter((ts) => now - ts < windowMs);
+
+      if (active.length >= maxHits) {
+        const retryAfterSec = Math.max(1, Math.ceil((active[0] + windowMs - now) / 1000));
+        this.buckets.set(key, active);
+        return { allowed: false, remaining: 0, retryAfterSec };
+      }
+
+      active.push(now);
+      this.buckets.set(key, active);
+      return { allowed: true, remaining: maxHits - active.length, retryAfterSec: 0 };
+    },
+
+    reset(bucketKey) {
+      if (bucketKey) {
+        this.buckets.delete(String(bucketKey));
+      } else {
+        this.buckets.clear();
+      }
+    }
+  };
+
+  /**
+   * 1C. Oturum & Bütünlük Mührü (HMAC / Zincirli İmza)
+   */
+  const IntegritySeal = {
+    sessionKey: SecurityCrypto.randomNonce(32),
+
+    async sign(payload) {
+      const serialized = typeof payload === 'string' ? payload : JSON.stringify(payload || {});
+      return SecurityCrypto.sha256Hex(`${this.sessionKey}::${serialized}`);
+    },
+
+    async verify(payload, expectedHex) {
+      if (!expectedHex || typeof expectedHex !== 'string') return false;
+      const actual = await this.sign(payload);
+      if (actual.length !== expectedHex.length) return false;
+      let diff = 0;
+      for (let i = 0; i < actual.length; i++) {
+        diff |= actual.charCodeAt(i) ^ expectedHex.charCodeAt(i);
+      }
+      return diff === 0;
+    }
+  };
+
+  /**
    * 2. Bot & Otomasyon Dedektörü (Telemetri + Ortam Kontrolü)
    */
   const BotShield = {
@@ -135,6 +190,28 @@
       }
 
       return snapshot;
+    },
+
+    collectFingerprintSummary() {
+      const nav = global.navigator || {};
+      const scr = global.screen || {};
+      const tz = (() => {
+        try {
+          return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        } catch {
+          return 'UTC';
+        }
+      })();
+
+      return {
+        language: nav.language || 'tr-TR',
+        platform: nav.platform || 'unknown',
+        hardwareConcurrency: Number(nav.hardwareConcurrency) || 0,
+        deviceMemory: Number(nav.deviceMemory) || 0,
+        screen: `${Number(scr.width) || 0}x${Number(scr.height) || 0}x${Number(scr.colorDepth) || 24}`,
+        timezone: tz,
+        touchPoints: Number(nav.maxTouchPoints) || 0
+      };
     }
   };
 
@@ -177,6 +254,38 @@
         // Sessiz geç
       }
       return entry;
+    },
+
+    async verifyChain() {
+      const list = this.readAll();
+      let validCount = 0;
+      let tamperedCount = 0;
+
+      for (const item of list) {
+        const expected = await SecurityCrypto.sha256Hex(
+          `${item.id}|${item.type}|${item.severity}|${item.timestamp}`
+        );
+        if (expected === item.checksum) {
+          validCount += 1;
+        } else {
+          tamperedCount += 1;
+        }
+      }
+
+      return {
+        total: list.length,
+        validCount,
+        tamperedCount,
+        intact: tamperedCount === 0
+      };
+    },
+
+    clear() {
+      try {
+        localStorage.removeItem(SECURITY_CONFIG.STORAGE_INCIDENTS);
+      } catch {
+        return;
+      }
     }
   };
 
@@ -186,6 +295,8 @@
   const Security = {
     config: SECURITY_CONFIG,
     crypto: SecurityCrypto,
+    rateLimit: RateLimitGuard,
+    seal: IntegritySeal,
     botShield: BotShield,
     vault: IncidentVault,
 
@@ -252,6 +363,12 @@
      * Kullanıcı CAPTCHA cevabını doğrular
      */
     verifyCaptcha(userAnswer) {
+      const rateCheck = RateLimitGuard.check('captcha_verify', 10, 60000);
+      if (!rateCheck.allowed) {
+        IncidentVault.log('captcha_rate_limited', `Bekleme: ${rateCheck.retryAfterSec}sn`, 'high');
+        return false;
+      }
+
       const env = BotShield.evaluateEnvironment();
       if (env.automationFlag) {
         IncidentVault.log('bot_blocked', env.reasons.join(','), 'high');
@@ -259,7 +376,64 @@
       }
       const parsed = Number(String(userAnswer ?? '').trim());
       if (!Number.isFinite(parsed)) return false;
-      return parsed === this.captchaState.answer;
+      const ok = parsed === this.captchaState.answer;
+      if (ok) {
+        RateLimitGuard.reset('captcha_verify');
+      }
+      return ok;
+    },
+
+    /**
+     * Harici veri/JSON yüklemelerinde şema ve tehlikeli anahtar kontrolü
+     */
+    validatePayloadSchema(payload, requiredKeys = []) {
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+        return { ok: false, reason: 'invalid_root_object' };
+      }
+
+      const forbiddenKeys = ['__proto__', 'constructor', 'prototype'];
+      const stack = [payload];
+      while (stack.length > 0) {
+        const current = stack.pop();
+        if (!current || typeof current !== 'object') continue;
+        for (const key of Object.keys(current)) {
+          if (forbiddenKeys.includes(key)) {
+            IncidentVault.log('prototype_pollution_blocked', `Anahtar: ${key}`, 'high');
+            return { ok: false, reason: 'forbidden_key' };
+          }
+          if (typeof current[key] === 'object' && current[key] !== null) {
+            stack.push(current[key]);
+          }
+        }
+      }
+
+      for (const reqKey of requiredKeys) {
+        if (!(reqKey in payload)) {
+          return { ok: false, reason: `missing_${reqKey}` };
+        }
+      }
+      return { ok: true, reason: 'ok' };
+    },
+
+    /**
+     * Güvenlik durum özeti (yetkili denetim ve tanı araçları için)
+     */
+    async getSecurityReport() {
+      const env = BotShield.evaluateEnvironment();
+      const fingerprint = BotShield.collectFingerprintSummary();
+      const chain = await IncidentVault.verifyChain();
+      const policy = this.readRuntimePolicy();
+
+      return {
+        lockActive: this.lockActive,
+        violations: this.violations,
+        maxViolations: this.maxViolations,
+        policy,
+        environment: env,
+        fingerprint,
+        incidentChain: chain,
+        generatedAt: new Date().toISOString()
+      };
     },
 
     /**
