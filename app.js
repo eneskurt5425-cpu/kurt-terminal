@@ -25,7 +25,8 @@
     LOGO_PATH: 'icon-1798835405105.png',
     THEME_KEY: 'kurt_ss_theme_v4',
     LAST_VIEW_KEY: 'kurt_ss_last_view_v4',
-    VERSION: '4.0.0'
+    OFFLINE_QUEUE_KEY: 'kurt_ss_offline_queue_v5',
+    VERSION: '5.0.0'
   });
 
   /**
@@ -254,12 +255,16 @@
       window.addEventListener('online', () => {
         UI.toast('İnternet bağlantısı yeniden sağlandı. Kayıtlarınız güvende.', 'success');
         this.updateBadge(true);
+        OfflineSyncQueue.flush();
       });
       window.addEventListener('offline', () => {
         UI.toast('İnternet bağlantısı kesildi. Çevrimdışı koruma devrede, cevaplarınız cihazda saklanıyor.', 'warning', 5500);
         this.updateBadge(false);
       });
       this.updateBadge(navigator.onLine);
+      if (navigator.onLine) {
+        OfflineSyncQueue.flush();
+      }
     },
 
     updateBadge(isOnline) {
@@ -269,6 +274,117 @@
       badge.className = isOnline
         ? 'text-[10px] font-bold text-emerald-400'
         : 'text-[10px] font-bold text-amber-400';
+    }
+  };
+
+  /**
+   * 5B. ÇEVRİMDIŞI SENKRONİZASYON KUYRUĞU (Store / Cloud Sync Hazırlığı)
+   */
+  const OfflineSyncQueue = {
+    read() {
+      try {
+        const raw = localStorage.getItem(APP_BRAND.OFFLINE_QUEUE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    },
+
+    write(list) {
+      try {
+        localStorage.setItem(APP_BRAND.OFFLINE_QUEUE_KEY, JSON.stringify(list.slice(-100)));
+      } catch {
+        return;
+      }
+    },
+
+    enqueue(type, payload) {
+      const queue = this.read();
+      queue.push({
+        id: 'sync-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        type,
+        payload,
+        createdAt: new Date().toISOString()
+      });
+      this.write(queue);
+    },
+
+    flush() {
+      const queue = this.read();
+      if (!queue.length || !navigator.onLine) return;
+      // İleride Firebase/Supabase/Store API bağlandığında kuyruktaki kayıtlar burada gönderilir
+      this.write([]);
+    }
+  };
+
+  /**
+   * 5C. MAĞAZA & ERİŞİM KONTROL YÖNETİCİSİ (Google Play .aab / App Store / MS Store)
+   */
+  const StoreAccessManager = {
+    getPlatformLabel() {
+      if (!global.Auth || !global.Auth.platform) return 'Web';
+      const p = global.Auth.platform.detect();
+      const map = {
+        'android-play': 'Google Play',
+        'android': 'Google Play',
+        'ios-appstore': 'App Store',
+        'ios': 'App Store',
+        'microsoft-store': 'Microsoft Store',
+        'pwa-installed': 'KURT SS Uygulama',
+        'web': 'Web Terminal'
+      };
+      return map[p] || 'Web Terminal';
+    },
+
+    canStartExam(exam) {
+      if (!exam) return { allowed: false, reason: 'Sınav bulunamadı.' };
+      if (!exam.isPaid) return { allowed: true, reason: '' };
+
+      const user = global.Auth && typeof global.Auth.getCurrentUser === 'function'
+        ? global.Auth.getCurrentUser()
+        : null;
+
+      if (!user) {
+        return { allowed: false, reason: 'Bu sınav için önce oturum açmalısınız.' };
+      }
+
+      if (global.Auth && global.Auth.license && typeof global.Auth.license.canAccessExam === 'function') {
+        const ok = global.Auth.license.canAccessExam(exam, user);
+        if (ok) return { allowed: true, reason: '' };
+      }
+
+      return {
+        allowed: false,
+        reason: `Bu özel sınav ${Number(exam.priceTRY || 0)} TL paket kapsamındadır.`
+      };
+    },
+
+    promptUpgradeOrRestore(exam) {
+      const platformLabel = this.getPlatformLabel();
+      const user = global.Auth && typeof global.Auth.getCurrentUser === 'function'
+        ? global.Auth.getCurrentUser()
+        : null;
+
+      if (!user) {
+        UI.toast('Önce giriş yapın.', 'warning');
+        App.navigate('auth');
+        return;
+      }
+
+      UI.confirm({
+        title: 'Özel Sınav Erişimi',
+        message: `"${exam.title}" sınavı özel erişim gerektirir (${platformLabel} satın alma köprüsü hazır). Dilerseniz mevcut mağaza satın alımlarınızı geri yükleyebilirsiniz.`,
+        icon: '🎟️',
+        confirmText: 'Satın Alımları Geri Yükle',
+        cancelText: 'Kapat',
+        onConfirm: async () => {
+          if (global.Auth && global.Auth.license && typeof global.Auth.license.restorePurchases === 'function') {
+            await global.Auth.license.restorePurchases(user);
+            UI.toast(`${platformLabel} lisans kontrolü tamamlandı.`, 'info');
+          }
+        }
+      });
     }
   };
 
@@ -293,6 +409,8 @@
         PWAManager.init();
         this.bindGlobalErrors();
         this.bindSearchFilters();
+        this.bindKeyboardShortcuts();
+        this.renderPlatformBadge();
 
         if (global.Auth && typeof global.Auth.init === 'function') {
           global.Auth.init();
@@ -304,7 +422,6 @@
         this.renderExamGrids();
         this.updateHeaderVisibility();
 
-        // URL hash veya son görünümü kontrol et
         const hash = window.location.hash.replace('#', '');
         const initialView = this.views.includes(hash) ? hash : 'home';
         this.navigate(initialView, { updateHash: false });
@@ -314,30 +431,22 @@
       }
     },
 
-    /**
-     * Sayfa başlığı, favicon ve logo görselini merkezi olarak uygula
-     */
-    applyBrandMeta() {
-      document.title = `${APP_BRAND.SHORT_NAME} — ${APP_BRAND.FULL_NAME}`;
+    renderPlatformBadge() {
+      const el = document.getElementById('platform-status-badge');
+      if (!el) return;
+      el.textContent = StoreAccessManager.getPlatformLabel();
+    },
 
-      let favicon = document.querySelector('link[rel="icon"]');
-      if (!favicon) {
-        favicon = document.createElement('link');
-        favicon.rel = 'icon';
-        favicon.type = 'image/png';
-        document.head.appendChild(favicon);
-      }
-      favicon.href = APP_BRAND.LOGO_PATH;
-
-      document.querySelectorAll('[data-brand-logo]').forEach((img) => {
-        img.src = APP_BRAND.LOGO_PATH;
-        img.alt = APP_BRAND.FULL_NAME;
-      });
-      document.querySelectorAll('[data-brand-name]').forEach((el) => {
-        el.textContent = APP_BRAND.SHORT_NAME;
-      });
-      document.querySelectorAll('[data-brand-fullname]').forEach((el) => {
-        el.textContent = APP_BRAND.FULL_NAME;
+    bindKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (global.Security && global.Security.lockActive) return;
+        if (e.altKey && e.key.toLowerCase() === 'h') {
+          e.preventDefault();
+          this.navigate('home');
+        } else if (e.altKey && e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          this.startFlow();
+        }
       });
     },
 
@@ -492,29 +601,53 @@
 
       const cardsHtml = filtered.length === 0
         ? emptyHtml
-        : filtered.map((ex) => `
+        : filtered.map((ex) => {
+          const access = StoreAccessManager.canStartExam(ex);
+          const paidBadge = ex.isPaid
+            ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">Özel • ${Number(ex.priceTRY || 0)} TL</span>`
+            : `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Açık</span>`;
+
+          const actionButton = access.allowed
+            ? `<button type="button" onclick="ExamEngine.start('${ex.id}')" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow-lg shadow-sky-600/20">
+                Sınava Başla →
+              </button>`
+            : `<button type="button" onclick="App.handleLockedExam('${ex.id}')" class="w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-bold transition">
+                Erişim Detayları
+              </button>`;
+
+          return `
           <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-sky-400/50 transition group">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
-                <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
-                  ${Number(ex.durationMin || 10)} Dakika
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    ${Number(ex.durationMin || 10)} Dakika
+                  </span>
+                  ${paidBadge}
+                </div>
                 <span class="text-slate-400">${Array.isArray(ex.questions) ? ex.questions.length : 0} Soru</span>
               </div>
               <h3 class="text-lg font-bold text-white group-hover:text-sky-300 transition">${UI.escape(ex.title)}</h3>
               <p class="text-xs text-slate-400 leading-relaxed line-clamp-2">${UI.escape(ex.description || '')}</p>
             </div>
-            <button type="button" onclick="ExamEngine.start('${ex.id}')" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow-lg shadow-sky-600/20">
-              Sınava Başla →
-            </button>
+            ${actionButton}
           </div>
-        `).join('');
+        `;
+        }).join('');
 
       const homeGrid = document.getElementById('home-exams-grid');
       if (homeGrid) homeGrid.innerHTML = cardsHtml;
 
       const dashGrid = document.getElementById('dashboard-exams-grid');
       if (dashGrid) dashGrid.innerHTML = cardsHtml;
+    },
+
+    handleLockedExam(examId) {
+      const store = global.ExamStore;
+      if (!store || typeof store.getExams !== 'function') return;
+      const exam = store.getExams().find((x) => x.id === examId);
+      if (!exam) return;
+      StoreAccessManager.promptUpgradeOrRestore(exam);
     },
 
     /**
@@ -575,6 +708,8 @@
   global.UI = UI;
   global.ThemeManager = ThemeManager;
   global.PWAManager = PWAManager;
+  global.OfflineSyncQueue = OfflineSyncQueue;
+  global.StoreAccessManager = StoreAccessManager;
   global.App = App;
 
   // DOM hazır olduğunda başlat
